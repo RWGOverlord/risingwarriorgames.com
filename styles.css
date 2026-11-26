@@ -1102,6 +1102,7 @@ h1,h2,h3,h4{color:var(--ink); margin:0}
 .omat-state{flex:0 0 100%; color:var(--muted-ink); letter-spacing:.14em; text-transform:uppercase;
   font:500 10px/1.4 'IBM Plex Mono',monospace}
 .omat-state:empty{display:none}
+.omat-desc{flex:0 0 100%; font-size:13.5px; line-height:1.45; color:var(--muted-ink)}
 
 /* ---------- step 3: pickup or ship ----------
    Deliberately the loudest thing in the panel. Nobody should pay for
