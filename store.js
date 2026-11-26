@@ -298,7 +298,7 @@
     var h = '';
 
     h += '<fieldset class="ord-step">';
-    h += '<legend><span class="ord-num">3</span> Are you picking up locally?</legend>';
+    h += '<legend><span class="ord-num">3</span> ' + (p.available ? 'Are you picking up locally?' : 'Shipping') + '</legend>';
     h += '<div class="ord-body ord-body--deliver">';
 
     if (p.available) {
@@ -332,10 +332,11 @@
 
       h += '</div>';
     } else {
-      h += '<p class="ord-hint">Local pickup has closed. Orders ship from Chattanooga.</p>';
+      /* No pickup: shipping is the only way, so it arrives already chosen
+         (see load()) and the panel goes straight to the region. */
       h += '<div class="odels odels--one">';
       h += '<label class="odel odel--ship">';
-      h += '<input type="radio" name="ord-delivery" value="ship">';
+      h += '<input type="radio" name="ord-delivery" value="ship" checked>';
       h += '<span class="odel-in">';
       h += '<span class="odel-head"><b>Ship it to me</b>';
       h += '<span class="odel-amt" id="ord-ship-amt"></span></span>';
@@ -995,6 +996,9 @@
         if (!data || !data.bundles || !data.bundles.length) throw new Error('empty catalog');
         cat = data;
         sel = { bundle: null, addons: {}, delivery: null, region: null, confirm: false };
+        /* Delivery has no default while pickup is offered. With pickup off
+           there is nothing to choose, so it starts as shipping. */
+        if (!(cat.pickup || {}).available) sel.delivery = 'ship';
         root.innerHTML = panel();
         wire();
         if (keep) restore(keep); else deepLink();
