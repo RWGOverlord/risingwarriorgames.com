@@ -1006,6 +1006,8 @@ h1,h2,h3,h4{color:var(--ink); margin:0}
 
 .ord-hint{margin:0 0 18px; font-size:14px; color:var(--body)}
 .ord-hint--loud{color:var(--ink); font-weight:500}
+.ord-free{margin:14px 0 0; padding:10px 14px; border-radius:var(--r); background:var(--white);
+  border:1px solid var(--line); border-left:3px solid var(--gold); font-size:14px; font-weight:500; color:var(--ink)}
 
 /* ---------- step 1: the editions ---------- */
 
@@ -1054,6 +1056,7 @@ h1,h2,h3,h4{color:var(--ink); margin:0}
   font-variant-numeric:tabular-nums}
 .opick-price s{font:500 15px/1 'Archivo',sans-serif; color:var(--muted-ink); margin-left:7px}
 .opick-save{display:block; margin-top:5px; color:var(--gold); font-size:13px; font-weight:600}
+.opick-free{display:block; margin-top:3px; color:var(--green); font-size:13px; font-weight:600}
 .opick-list{display:grid; gap:7px; margin-top:14px; font-size:13.5px; line-height:1.5}
 .opick-list span{position:relative; padding-left:18px; display:block}
 .opick-list span::before{content:"✔"; position:absolute; left:0; top:2px; color:var(--gold); font-size:10px}
