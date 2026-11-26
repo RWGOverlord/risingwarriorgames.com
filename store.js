@@ -117,6 +117,12 @@
     return '$' + (cents / 100).toFixed(2).replace(/\.00$/, '');
   }
 
+  /* A shipping amount. The sale's free tier quotes 0, which reads as
+     "Free", never "$0". */
+  function shipMoney(cents) {
+    return cents === 0 ? 'Free' : money(cents);
+  }
+
   function esc(s) {
     return String(s).replace(/[&<>"]/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
@@ -202,11 +208,47 @@
       Object.keys(q[b]).forEach(function (n) {
         Object.keys(q[b][n]).forEach(function (r) {
           var v = q[b][n][r];
-          if (typeof v === 'number' && (min === null || v < min)) min = v;
+          /* Before an edition is picked, "from" means what shipping
+             usually costs, not the free tier only one order reaches. */
+          if (typeof v === 'number' && v > 0 && (min === null || v < min)) min = v;
         });
       });
     });
     return min;
+  }
+
+  /* The sale's free-shipping tier, from the catalog's promo: which edition
+     and how many playmats. Wording only; every amount still comes from
+     shipping_quotes, which already prices the tier at 0. */
+  function freeTier() {
+    var f = cat.promo && cat.promo.free_shipping;
+    var fb = f && bundle(f.bundle);
+    if (!fb || !fb.available || !(f.min_added_mats > 0)) return null;
+    return { bundle: fb, min: f.min_added_mats };
+  }
+
+  function mats(n) {
+    return n === 1 ? 'playmat' : 'playmats';
+  }
+
+  /* One line under the playmats saying how far this order is from free
+     shipping, or that it has arrived. Silent when it could not get there. */
+  function freeNudge() {
+    var f = freeTier();
+    var b = bundle(sel.bundle);
+    if (!f || !b) return '';
+    var n = matCount();
+    if (b.id === f.bundle.id) {
+      if (n >= f.min) return 'Shipping is free on this order.';
+      var left = f.min - n;
+      return 'Add ' + (n ? left + ' more ' : left + ' ') + mats(left) + ' and shipping is free.';
+    }
+    if (n >= f.min) {
+      var diff = f.bundle.price_cents - b.price_cents;
+      return 'Switch to the ' + f.bundle.name + (diff > 0 ? ' (+' + money(diff) + ')' : '')
+        + ' and shipping is free.';
+    }
+    return '';
   }
 
   function itemsTotal() {
@@ -275,6 +317,10 @@
     if (b.msrp_cents) h += ' <s>' + money(b.msrp_cents) + '</s>';
     h += '</span>';
     if (save) h += '<span class="opick-save">Save ' + money(save) + '</span>';
+    var free = freeTier();
+    if (free && free.bundle.id === b.id) {
+      h += '<span class="opick-free">Free shipping with ' + free.min + ' or more ' + mats(free.min) + '</span>';
+    }
     h += '<span class="opick-list">';
     copy.items.forEach(function (i) { h += '<span>' + esc(i) + '</span>'; });
     h += '</span>';
@@ -406,6 +452,8 @@
 
     if (cat.promo && cat.promo.label) {
       h += '<p class="ord-promo mono">' + esc(cat.promo.label);
+      var ft = freeTier();
+      if (ft) h += ' \u00b7 Free with the ' + esc(ft.bundle.name) + ' + ' + ft.min + ' ' + mats(ft.min);
       if (cat.promo.ends) h += ' <span>through ' + esc(dateShort(cat.promo.ends)) + '</span>';
       h += '</p>';
     }
@@ -423,6 +471,7 @@
     h += '<div class="ord-body">';
     h += '<p class="ord-hint" id="ord-mat-hint"></p>';
     h += '<div class="omats">' + (cat.addons || []).map(matRow).join('') + '</div>';
+    h += '<p class="ord-free" id="ord-free" aria-live="polite" hidden></p>';
     h += '</div></fieldset>';
 
     h += deliverStep();
@@ -522,6 +571,11 @@
       h += '</tr>';
     }
     h += '</tbody></table>';
+    var ftr = freeTier();
+    if (ftr && cat.promo.ends) {
+      h += '<p class="shipping-foot"><b>' + esc(ftr.bundle.name) + ' with ' + ftr.min + ' or more ' + mats(ftr.min)
+         + ' ships free</b> to every region through ' + esc(dateShort(cat.promo.ends)) + '.</p>';
+    }
     if ((cat.bundles || []).some(function (b) { return b.id === 'overlord'; })) {
       h += '<p class="shipping-foot">The Overlord Bundle already contains the Board Mat, so it starts one column along.</p>';
     }
@@ -580,11 +634,17 @@
     if (els.shipAmt) {
       if (sel.region) {
         var exact = quote(sel.region);
-        els.shipAmt.textContent = exact === null ? '' : money(exact);
+        els.shipAmt.textContent = exact === null ? '' : shipMoney(exact);
       } else {
         var from = b ? quote('us') : cheapestAnywhere();
-        els.shipAmt.textContent = from === null ? '' : 'from ' + money(from);
+        els.shipAmt.textContent = from === null ? '' : from === 0 ? 'Free' : 'from ' + money(from);
       }
+    }
+
+    if (els.free) {
+      var nudge = freeNudge();
+      els.free.textContent = nudge;
+      els.free.hidden = !nudge;
     }
 
     if (els.confirmRow) els.confirmRow.hidden = sel.delivery !== 'pickup';
@@ -605,7 +665,7 @@
         var label = 'Shipping';
         (cat.regions || []).forEach(function (r) { if (r.id === sel.region) label = 'Shipping to ' + r.label; });
         var s = sel.region ? quote(sel.region) : null;
-        lines += '<div><dt>' + esc(label) + '</dt><dd>' + (s === null ? 'Choose a region' : money(s)) + '</dd></div>';
+        lines += '<div><dt>' + esc(label) + '</dt><dd>' + (s === null ? 'Choose a region' : shipMoney(s)) + '</dd></div>';
       }
     }
     if (els.lines) els.lines.innerHTML = lines;
@@ -719,6 +779,7 @@
   function wire() {
     els.form = document.getElementById('ord-form');
     els.matHint = document.getElementById('ord-mat-hint');
+    els.free = document.getElementById('ord-free');
     els.pickupAmt = document.getElementById('ord-pickup-amt');
     els.shipAmt = document.getElementById('ord-ship-amt');
     els.confirmRow = document.getElementById('ord-confirm-row');
