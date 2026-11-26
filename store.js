@@ -42,6 +42,23 @@
     }
   };
 
+  /* Mat descriptions and display order. Page copy, like BUNDLE_COPY: the
+     catalog sends names, prices and stock in its own order, and the panel
+     shows them in this one. Ids not listed here keep the catalog's order,
+     after the listed ones. The Board Mat leads: it is the one every table
+     uses, holding the Purchase Row and the Wasteland. */
+  var MAT_COPY = {
+    mat_board: 'Sits in the middle of the table and holds the Purchase Row, the Wasteland, and the Action and Scavenger cards.'
+  };
+  var MAT_ORDER = ['mat_board', 'mat_night_1', 'mat_night_2', 'mat_night_3', 'mat_night_4'];
+
+  function orderAddons(list) {
+    var rank = function (a) { var i = MAT_ORDER.indexOf(a.id); return i < 0 ? MAT_ORDER.length : i; };
+    return (list || []).map(function (a, i) { return { a: a, i: i }; })
+      .sort(function (x, y) { return (rank(x.a) - rank(y.a)) || (x.i - y.i); })
+      .map(function (x) { return x.a; });
+  }
+
   /* Artwork. Page assets rather than catalog data, so it is mapped here and
      not sent down /api/catalog. Widths must exist in images/opt/, which
      tools/build-images.sh generates from the masters in images/.
@@ -289,6 +306,7 @@
     h += '<span class="omat-price">' + money(a.price_cents);
     if (a.msrp_cents) h += ' <s>' + money(a.msrp_cents) + '</s>';
     h += '</span>';
+    if (MAT_COPY[a.id]) h += '<span class="omat-desc">' + esc(MAT_COPY[a.id]) + '</span>';
     h += '<span class="omat-state mono"></span>';
     h += '</span></label>';
     h += '</div></div>';
@@ -999,6 +1017,9 @@
       .then(function (data) {
         if (!data || !data.bundles || !data.bundles.length) throw new Error('empty catalog');
         cat = data;
+        /* One order everywhere: the rows, the close-up's prev/next and the
+           order summary all read cat.addons. */
+        cat.addons = orderAddons(cat.addons);
         sel = { bundle: null, addons: {}, delivery: null, region: null, confirm: false };
         /* Delivery has no default while pickup is offered. With pickup off
            there is nothing to choose, so it starts as shipping. */
