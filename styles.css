@@ -635,6 +635,9 @@ h1,h2,h3,h4{color:var(--ink); margin:0}
 .callout{background:var(--green-tint); border:1px solid var(--line);
   border-left:3px solid var(--gold); border-radius:var(--r); padding:20px 22px; margin:22px 0 0}
 .callout p:last-child{margin-bottom:0}
+/* Translation notes sit above the first rules section (reglas, regeln). */
+.rules > .callout:first-child{margin-top:0}
+.rules > .callout + section{margin-top:40px}
 
 .card-type{display:grid; grid-template-columns:340px 1fr; gap:32px; align-items:start;
   padding:26px 0; border-top:1px solid var(--line-soft)}

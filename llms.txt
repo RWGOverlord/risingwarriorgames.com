@@ -81,7 +81,9 @@ These are the standard rates. Shipping sales, when one is running, are applied a
 
 ### Language
 - Game is English only: all cards and the printed rulebook
-- German and Spanish rulebook PDFs will be offered for download once the game is released; cards remain English
+- The full rules are free to read online in Spanish (https://risingwarriorgames.com/reglas.html) and German (https://risingwarriorgames.com/regeln.html); cards remain English
+- The German rules page was translated with AI and says so at the top; the English rules are authoritative
+- German and Spanish rulebook PDFs will be offered for download once the game is released
 
 ### Artist
 - All character art, backgrounds and visual identity by Maximiliano Musso ("Chino the Goat"), Buenos Aires
