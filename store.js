@@ -451,11 +451,20 @@
     h += '<p class="ord-scan" id="ord-scan" hidden></p>';
 
     if (cat.promo && cat.promo.label) {
-      h += '<p class="ord-promo mono">' + esc(cat.promo.label);
+      /* One line per offer. Run together on one line, the free tier read as
+         a condition of the percentage ("free with what?"), so each offer
+         gets its own row and says in full what it is off. */
       var ft = freeTier();
-      if (ft) h += ' \u00b7 Free with the ' + esc(ft.bundle.name) + ' + ' + ft.min + ' ' + mats(ft.min);
-      if (cat.promo.ends) h += ' <span>through ' + esc(dateShort(cat.promo.ends)) + '</span>';
-      h += '</p>';
+      h += '<div class="ord-promo">';
+      h += '<ul class="ord-promo-list">';
+      h += '<li><b>' + esc(cat.promo.label) + '</b> on every order</li>';
+      if (ft) {
+        h += '<li><b>Free shipping</b> on the ' + esc(ft.bundle.name) + ' with '
+           + ft.min + ' or more ' + mats(ft.min) + '</li>';
+      }
+      h += '</ul>';
+      if (cat.promo.ends) h += '<p class="ord-promo-ends mono">Through ' + esc(dateShort(cat.promo.ends)) + '</p>';
+      h += '</div>';
     }
 
     h += '<form class="ord-form" id="ord-form" novalidate>';
