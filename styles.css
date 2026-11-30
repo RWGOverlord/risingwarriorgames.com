@@ -21,6 +21,12 @@
      so an outlined gold control clears AA on every light ground the site
      has. Borders and rules can still use --gold: AA applies to text. */
   --gold-ink:   #896525;
+  /* The label colour for text sitting on solid --gold: 5.32:1, AA at any
+     size. Was a magic number inside .btn until the outlined BGG button
+     needed the same value on hover, and two copies drift. --green on gold
+     is 3.86:1 and is not a substitute. Other #1A1204 in this sheet are
+     borders and dots, not text, and are left as they are. */
+  --ink-on-gold:#1A1204;
 
   --ink:        #14201A;   /* headings */
   --body:       #47524B;   /* body copy */
@@ -65,7 +71,7 @@ h1,h2,h3,h4{color:var(--ink); margin:0}
 /* ---------- buttons ---------- */
 .btn{display:inline-block; text-decoration:none; cursor:pointer; border-radius:var(--r);
   padding:15px 28px; font:500 12px/1 'IBM Plex Mono',monospace; letter-spacing:.16em; text-transform:uppercase;
-  border:1px solid var(--gold); background:var(--gold); color:#1A1204; transition:.18s ease}
+  border:1px solid var(--gold); background:var(--gold); color:var(--ink-on-gold); transition:.18s ease}
 .btn:hover{background:var(--gold-lift); border-color:var(--gold-lift)}
 .btn--green{background:var(--green); border-color:var(--green); color:#F2F5F0}
 .btn--green:hover{background:var(--green-mid); border-color:var(--green-mid)}
@@ -691,7 +697,7 @@ h1,h2,h3,h4{color:var(--ink); margin:0}
    a mouse user sees; the global focus ring is left alone. */
 .bgg .btn:hover,
 .bgg .btn:focus-visible{background:var(--gold); border-color:var(--gold);
-  color:var(--green)}
+  color:var(--ink-on-gold)}
 /* The top one needs a full-width band to sit between .crumb and the hero.
    padding-top/bottom rather than the shorthand: .wrap is a child here so
    the shorthand would be safe, but it is how this sheet has silently lost
