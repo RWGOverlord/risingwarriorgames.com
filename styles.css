@@ -15,6 +15,12 @@
   --gold:       #B0812F;   /* accent, text-safe on white */
   --gold-logo:  #C8A234;   /* logo gold — use on dark only */
   --gold-lift:  #E0B851;
+  /* --gold is 3.05:1 on --green-tint, which fails the 4.5:1 WCAG AA wants
+     for text at the size our button labels run. This is the same hue
+     darkened to 4.65:1 on --green-tint, 4.94 on --paper and 5.31 on white,
+     so an outlined gold control clears AA on every light ground the site
+     has. Borders and rules can still use --gold: AA applies to text. */
+  --gold-ink:   #896525;
 
   --ink:        #14201A;   /* headings */
   --body:       #47524B;   /* body copy */
@@ -672,7 +678,20 @@ h1,h2,h3,h4{color:var(--ink); margin:0}
   border:1px solid var(--line); border-left:3px solid var(--gold); border-radius:var(--r)}
 .bgg p{flex:1 1 320px; margin:0; font-size:15px; line-height:1.55; color:var(--body)}
 .bgg b{color:var(--ink)}
-.bgg .btn{flex:0 0 auto}
+/* Outlined, not solid, so it stops competing with the solid gold ORDER
+   button in the header and About the game in the hero. Only background,
+   border and colour change: padding, font, letter-spacing and the uppercase
+   come from .btn and .btn--sm untouched, so it still reads as a button. */
+.bgg .btn{flex:0 0 auto; background:transparent; border:1px solid var(--gold);
+  color:var(--gold-ink)}
+/* Both of these are needed. .btn:hover sets a --gold-lift background at the
+   same specificity as .bgg .btn but earlier in this sheet, so the
+   transparent background above would win on hover and the fill would never
+   appear. :focus-visible gets the same treatment so keyboard users see what
+   a mouse user sees; the global focus ring is left alone. */
+.bgg .btn:hover,
+.bgg .btn:focus-visible{background:var(--gold); border-color:var(--gold);
+  color:var(--green)}
 /* The top one needs a full-width band to sit between .crumb and the hero.
    padding-top/bottom rather than the shorthand: .wrap is a child here so
    the shorthand would be safe, but it is how this sheet has silently lost
