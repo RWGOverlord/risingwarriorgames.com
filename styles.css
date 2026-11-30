@@ -658,6 +658,28 @@ h1,h2,h3,h4{color:var(--ink); margin:0}
 .rules-cta .btn--ghost{border-color:rgba(255,255,255,.28); color:#F2F5F0}
 .rules-cta .btn--ghost:hover{border-color:var(--gold-lift); color:var(--gold-lift)}
 
+/* BoardGameGeek rating ask. Two per rules page: one under the breadcrumbs
+   for someone arriving who has already played, one after the rules for
+   someone who has just finished. Same component, different copy, because
+   those are not the same reader.
+
+   Light on purpose. The top one sits between the paper breadcrumb band and
+   the dark hero; the bottom one sits above the green .rules-cta. A dark
+   card in either place would stack two dark blocks. The gold left border is
+   the house callout idiom, same as .note-card and .ord-scan. */
+.bgg{display:flex; flex-wrap:wrap; align-items:center; gap:14px 22px;
+  padding:18px 22px; background:var(--green-tint);
+  border:1px solid var(--line); border-left:3px solid var(--gold); border-radius:var(--r)}
+.bgg p{flex:1 1 320px; margin:0; font-size:15px; line-height:1.55; color:var(--body)}
+.bgg b{color:var(--ink)}
+.bgg .btn{flex:0 0 auto}
+/* The top one needs a full-width band to sit between .crumb and the hero.
+   padding-top/bottom rather than the shorthand: .wrap is a child here so
+   the shorthand would be safe, but it is how this sheet has silently lost
+   the .wrap gutter before. */
+.bgg-band{background:var(--paper); padding-top:18px; padding-bottom:20px}
+.bgg--end{margin-top:34px}
+
 @media (max-width:920px){
   .rules-wrap{grid-template-columns:1fr; gap:30px}
   .toc{position:static; padding-bottom:22px; border-bottom:1px solid var(--line)}
@@ -667,6 +689,7 @@ h1,h2,h3,h4{color:var(--ink); margin:0}
 }
 @media (max-width:560px){
   .rules-hero{padding:48px 0 44px}
+  .bgg .btn{width:100%; text-align:center}
   .box-list,.fig-pair{grid-template-columns:1fr; gap:22px}
   .toc ol{grid-template-columns:1fr}
   .phases div,.glossary div,.credits div{grid-template-columns:1fr; gap:5px}
