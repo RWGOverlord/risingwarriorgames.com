@@ -853,6 +853,21 @@
              picking up in Chattanooga. We will send a payment link back by hand.</p>
         </div>
       </div>
+      <!-- MATS WITH NO GAME: a second, separate order, built by store.js
+           from the mats_only block of the same GET /api/catalog response, so
+           it cannot show a different stock count than the panel above. The
+           flat rate, where free shipping starts and the one region it ships
+           to all come down that call, so none of them are written here. The
+           whole section disappears if the service stops listing them. -->
+      <div class="matsonly" id="matsonly" data-loc="mats-only">
+        <div class="mo-head">
+          <h3>Already have the game?</h3>
+          <p>Playmats are sold on their own as well. The form needs JavaScript, so
+             email <a href="mailto:overlord@risingwarriorgames.com">overlord@risingwarriorgames.com</a>
+             with the mats you want and we will send a payment link back by hand.</p>
+        </div>
+      </div>
+
       <!-- SHIPPING: real rates, shown before checkout rather than after. -->
       <div class="shipping" id="shipping">
         <h3>Shipping rates</h3>
@@ -881,7 +896,7 @@
         <div class="sec-head">
           <p class="eyebrow mono">Add-ons</p>
           <h2>Not available at retail</h2>
-          <p>These were unlocked during the campaign and stay exclusive to this store. The mini expansion comes with the Horde Bundle, and playmats can be added to any order in the panel above.</p>
+          <p>These were unlocked during the campaign and stay exclusive to this store. The mini expansion comes with the Horde Bundle, and playmats can be added to any order in the panel above or bought on their own.</p>
         </div>
         <div class="addon-grid addon-grid--2" data-loc="add-ons">
           <div class="addon">

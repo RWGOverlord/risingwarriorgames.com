@@ -290,6 +290,26 @@ h1,h2,h3,h4{color:var(--ink); margin:0}
 .faq details b{color:var(--ink); font-weight:600}
 .faq a{color:var(--gold); text-decoration:underline; text-underline-offset:2px}
 
+/* ---------- mats with no game (SPEC §3a) ----------
+   A second order on the same page. Styled as its own card rather than as a
+   fourth step in the panel, so nobody reads it as something they still have
+   to fill in. It reuses .ord-body, .omats, .omat* and .ord-sum wholesale:
+   the rows and the summary are the same controls doing the same job, and a
+   second set of styles for them would be two places to keep in step. */
+
+.matsonly{margin:34px 0 0; padding:30px 32px; background:var(--white);
+  border:1px solid var(--line); border-left:3px solid var(--gold); border-radius:var(--r)}
+.matsonly[hidden]{display:none}
+.mo-head{margin:0 0 22px}
+.mo-head h3{font:700 20px/1.2 'Cinzel',serif; margin:0 0 10px; color:var(--green)}
+.mo-head p{margin:0; font-size:14px; max-width:72ch}
+.mo-none{margin:0; font-size:14px}
+
+/* Its own .ord-body sits inside a white card, not on the page background,
+   so the panel's border would double up with the card's own. */
+.matsonly .ord-body{border:0; padding:0; background:none}
+.matsonly .ord-sum{margin-top:24px}
+
 /* ---------- shipping estimates ---------- */
 .shipping{margin:34px 0 0; padding:30px 32px; background:var(--white); scroll-margin-top:100px;
   border:1px solid var(--line); border-radius:var(--r)}
@@ -477,6 +497,7 @@ h1,h2,h3,h4{color:var(--ink); margin:0}
   .chapters li{width:100%}
   .chapter{width:100%; justify-content:space-between}
   .shipping{padding:24px 20px}
+  .matsonly{padding:24px 20px}
   .flow{gap:9px}
   .flow span{font-size:10px}
 }
