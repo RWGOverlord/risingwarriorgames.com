@@ -604,8 +604,13 @@
 
     /* step 2: what can be added, and why not */
     if (els.matHint) {
+      /* Point down the page only when there is something down there. The
+         mats-only section is absent whenever the service stops listing it,
+         and an older service does not send the block at all, so this must
+         not promise it on the strength of being deployed. */
       els.matHint.textContent = !b
-        ? 'Choose an edition first, and the playmats will open up. Buying mats on their own is further down the page.'
+        ? 'Choose an edition first, and the playmats will open up.'
+          + (matsCfg() ? ' Buying mats on their own is further down the page.' : '')
         : 'Full size 24" × 10" mats, rubber backed. Add as many as you like, one of each.';
     }
 
