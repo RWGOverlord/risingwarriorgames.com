@@ -290,26 +290,6 @@ h1,h2,h3,h4{color:var(--ink); margin:0}
 .faq details b{color:var(--ink); font-weight:600}
 .faq a{color:var(--gold); text-decoration:underline; text-underline-offset:2px}
 
-/* ---------- mats with no game (SPEC §3a) ----------
-   A second order on the same page. Styled as its own card rather than as a
-   fourth step in the panel, so nobody reads it as something they still have
-   to fill in. It reuses .ord-body, .omats, .omat* and .ord-sum wholesale:
-   the rows and the summary are the same controls doing the same job, and a
-   second set of styles for them would be two places to keep in step. */
-
-.matsonly{margin:34px 0 0; padding:30px 32px; background:var(--white);
-  border:1px solid var(--line); border-left:3px solid var(--gold); border-radius:var(--r)}
-.matsonly[hidden]{display:none}
-.mo-head{margin:0 0 22px}
-.mo-head h3{font:700 20px/1.2 'Cinzel',serif; margin:0 0 10px; color:var(--green)}
-.mo-head p{margin:0; font-size:14px; max-width:72ch}
-.mo-none{margin:0; font-size:14px}
-
-/* Its own .ord-body sits inside a white card, not on the page background,
-   so the panel's border would double up with the card's own. */
-.matsonly .ord-body{border:0; padding:0; background:none}
-.matsonly .ord-sum{margin-top:24px}
-
 /* ---------- shipping estimates ---------- */
 .shipping{margin:34px 0 0; padding:30px 32px; background:var(--white); scroll-margin-top:100px;
   border:1px solid var(--line); border-radius:var(--r)}
@@ -497,7 +477,6 @@ h1,h2,h3,h4{color:var(--ink); margin:0}
   .chapters li{width:100%}
   .chapter{width:100%; justify-content:space-between}
   .shipping{padding:24px 20px}
-  .matsonly{padding:24px 20px}
   .flow{gap:9px}
   .flow span{font-size:10px}
 }
@@ -1088,6 +1067,29 @@ h1,h2,h3,h4{color:var(--ink); margin:0}
 /* ---------- step 1: the editions ---------- */
 
 .opicks{display:grid; gap:14px}
+/* display:grid outranks the browser's own [hidden]{display:none}, so without
+   this the cards stay on screen behind the folded row. Same reason .ochosen
+   and .matsonly carry one. */
+.opicks[hidden]{display:none}
+
+/* Step 1, folded. Once an edition is picked the three cards collapse to this
+   one row, so the steps still waiting on an answer are what is on screen.
+   The radios stay in the DOM behind it: only visibility moves, so nothing is
+   rebuilt and nothing is lost. */
+.ochosen{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
+  gap:10px 18px; padding:16px 18px; border:1px solid var(--gold); border-radius:var(--r);
+  background:#FFFCF4}
+.ochosen[hidden]{display:none}
+.ochosen-txt{display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px; min-width:0}
+.ochosen-txt b{font:700 17px/1.25 'Cinzel',serif; color:var(--ink)}
+.ochosen-txt span{color:var(--muted-ink); letter-spacing:.1em; text-transform:uppercase;
+  font:500 11px/1.4 'IBM Plex Mono',monospace}
+.ochosen-btn{flex:0 0 auto; padding:8px 16px; cursor:pointer; border-radius:var(--r);
+  border:1px solid var(--gold); background:transparent; color:var(--gold-ink);
+  font:600 11px/1 'IBM Plex Mono',monospace; letter-spacing:.14em; text-transform:uppercase;
+  transition:.18s ease}
+.ochosen-btn:hover,.ochosen-btn:focus-visible{background:var(--gold); border-color:var(--gold);
+  color:var(--ink-on-gold)}
 .opick{display:block; cursor:pointer}
 /* The padding lives on .opick-txt, not .opick-in, so .opick-art can run to
    the card edge. The radio is positioned against .opick-txt, which keeps it
@@ -1131,6 +1133,10 @@ h1,h2,h3,h4{color:var(--ink); margin:0}
 .opick-price{display:block; font:700 26px/1 'Archivo',sans-serif; color:var(--ink);
   font-variant-numeric:tabular-nums}
 .opick-price s{font:500 15px/1 'Archivo',sans-serif; color:var(--muted-ink); margin-left:7px}
+/* The mats card has no price until step 2 is answered. Sized to sit on the
+   same baseline as the other two cards' figures so the three card bodies
+   still line up, but set in the body face so it does not read as an amount. */
+.opick-from{display:block; font:500 15px/1.7 'Archivo',sans-serif; color:var(--muted-ink)}
 .opick-save{display:block; margin-top:5px; color:var(--gold); font-size:13px; font-weight:600}
 .opick-free{display:block; margin-top:3px; color:var(--green); font-size:13px; font-weight:600}
 .opick-list{display:grid; gap:7px; margin-top:14px; font-size:13.5px; line-height:1.5}

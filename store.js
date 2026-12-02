@@ -19,15 +19,23 @@
   var root = document.getElementById('order');
   if (!root) return;
 
-  /* The mats-only section (SPEC §3a), rendered from the same catalog call.
-     Absent on a page that only wants the panel, so every use is guarded. */
-  var matsRoot = document.getElementById('matsonly');
-
   var API = root.getAttribute('data-api');
   if (!API) return;
 
   var MAIL = 'overlord@risingwarriorgames.com';
   var PAY_LABEL = 'Continue to payment';
+
+  /* "I already have the game" is a choice about the order, so it belongs in
+     step 1 beside the two editions rather than in a second form further down
+     the page. The service has no such bundle: this id never leaves the page,
+     and checkout() sends bundle: null for it (SPEC §3a).
+
+     It is given the same shape as a real bundle on purpose. Everything after
+     step 1 then works on it unchanged: what can be added, the running total,
+     the limit, the summary. Only the three places where a mats-only order is
+     genuinely different, its shipping, its regions and its empty price, know
+     this id at all. */
+  var MATS_ID = 'mats';
 
   /* Descriptions only. Every number lives in the catalog response. */
   var BUNDLE_COPY = {
@@ -83,6 +91,14 @@
       base: 'Overlord_Bundle', ext: 'png', w: [400, 700],
       alt: 'The box, the Misfits Mini Expansion, the Life Point Trackers and the Board Mat'
     },
+    /* The mats card. Without this the card is the only one in the row with
+       no picture, so its text starts where the others' artwork does and the
+       three stop lining up. The frame letterboxes a wide image, which is
+       what this one is. */
+    mats: {
+      base: 'Playmats', ext: 'png', w: [360, 620],
+      alt: 'The playmats'
+    },
 
     /* The mats carry no alt text on purpose. Each thumbnail sits beside its
        own name, so describing it again only makes a screen reader say
@@ -113,6 +129,12 @@
 
   var cat = null;
   var sel = { bundle: null, addons: {}, delivery: null, region: null, confirm: false };
+
+  /* Step 1 folds to a one-line summary once an edition is picked, so the
+     steps that still need an answer are what is on screen. Reopened by the
+     Change button, and that choice sticks until the panel is rebuilt: a step
+     that re-folded under someone comparing two editions would fight them. */
+  var step1Open = true;
   var els = {};
 
   /* ---------- formatting ---------- */
@@ -161,7 +183,32 @@
 
   /* ---------- lookups ---------- */
 
+  /* The mats option as a bundle-shaped object, or null when the service is
+     not listing standalone mats. Built fresh each call so its `available`
+     and its mat list follow the catalog, like any real bundle. */
+  function matsBundle() {
+    var m = cat && cat.mats_only;
+    if (!m) return null;
+    var where = (m.regions || []).map(function (r) { return r.label; }).join(' and ');
+    return {
+      id: MATS_ID,
+      isMats: true,
+      name: 'Just the playmats',
+      price_cents: 0,
+      msrp_cents: 0,
+      available: !!m.available,
+      max_added_mats: m.max_mats,
+      addable_addons: m.addable_addons || [],
+      items: [
+        'No game in the box, for anyone who already has one',
+        'Free shipping on ' + m.free_from_mats + ' or more',
+        where ? 'Ships to ' + where + ' only' : 'Limited shipping'
+      ]
+    };
+  }
+
   function bundle(id) {
+    if (id === MATS_ID) return matsBundle();
     var found = null;
     (cat.bundles || []).forEach(function (b) { if (b.id === id) found = b; });
     return found;
@@ -198,6 +245,13 @@
      weight: the service already did, for every valid combination. */
   function quote(region) {
     if (!sel.bundle || !region) return null;
+    if (sel.bundle === MATS_ID) {
+      /* mats_only.shipping_quotes[total mats][region]: flat, and the free
+         tier arrives as a 0. Nothing here works out where free starts. */
+      var m = cat.mats_only;
+      var row = m && m.shipping_quotes && m.shipping_quotes[String(matCount())];
+      return row && typeof row[region] === 'number' ? row[region] : null;
+    }
     var byBundle = cat.shipping_quotes && cat.shipping_quotes[sel.bundle];
     if (!byBundle) return null;
     var row = byBundle[String(matCount())];
@@ -238,10 +292,28 @@
   /* One line under the playmats saying how far this order is from free
      shipping, or that it has arrived. Silent when it could not get there. */
   function freeNudge() {
-    var f = freeTier();
     var b = bundle(sel.bundle);
-    if (!f || !b) return '';
+    if (!b) return '';
     var n = matCount();
+
+    /* Mats on their own have their own free tier, from the catalog, and the
+       shipping sale does not apply to it. Only nudge toward a tier there are
+       actually enough mats left to reach. */
+    if (b.isMats) {
+      var m = cat.mats_only;
+      if (!m || !n) return '';
+      if (n >= m.free_from_mats) return 'Shipping is free on this order.';
+      var need = m.free_from_mats - n;
+      var spare = 0;
+      (cat.addons || []).forEach(function (a) {
+        if (a.available && !sel.addons[a.id] && (b.addable_addons || []).indexOf(a.id) >= 0) spare++;
+      });
+      if (spare < need) return '';
+      return 'Add ' + need + ' more ' + mats(need) + ' and shipping is free.';
+    }
+
+    var f = freeTier();
+    if (!f) return '';
     if (b.id === f.bundle.id) {
       if (n >= f.min) return 'Shipping is free on this order.';
       var left = f.min - n;
@@ -275,6 +347,9 @@
 
   function ready() {
     if (!sel.bundle) return false;
+    /* The other two cards are an order on their own. This one is not: the
+       mats are the whole of it. */
+    if (sel.bundle === MATS_ID && matCount() === 0) return false;
     if (sel.delivery === 'pickup') return !!sel.confirm;
     if (sel.delivery === 'ship') return !!sel.region;
     return false;
@@ -295,7 +370,10 @@
   /* ---------- markup ---------- */
 
   function bundleCard(b) {
-    var copy = BUNDLE_COPY[b.id] || { items: [] };
+    /* The mats option carries its own bullets, built from the catalog, since
+       they state the free tier and the region it ships to. Everything else
+       on the card is shared. */
+    var copy = b.isMats ? { items: b.items } : (BUNDLE_COPY[b.id] || { items: [] });
     var save = b.msrp_cents && b.msrp_cents > b.price_cents ? b.msrp_cents - b.price_cents : 0;
     var h = '';
     h += '<label class="opick' + (b.available ? '' : ' is-out') + '">';
@@ -317,11 +395,19 @@
     if (b.available) h += '<span class="opick-on mono">Selected</span>';
     h += '</span>';
     h += '<span class="opick-name">' + esc(b.name) + '</span>';
-    h += '<span class="opick-price">' + money(b.price_cents);
-    if (b.msrp_cents) h += ' <s>' + money(b.msrp_cents) + '</s>';
+    /* The mats card has no price of its own: what it costs depends entirely
+       on which mats get ticked in step 2. "$0" would be a lie and an empty
+       price line would leave a hole where the other two cards show one. */
+    h += '<span class="opick-price">';
+    if (b.isMats) {
+      h += '<span class="opick-from">Priced by the mat</span>';
+    } else {
+      h += money(b.price_cents);
+      if (b.msrp_cents) h += ' <s>' + money(b.msrp_cents) + '</s>';
+    }
     h += '</span>';
     if (save) h += '<span class="opick-save">Save ' + money(save) + '</span>';
-    var free = freeTier();
+    var free = b.isMats ? null : freeTier();
     if (free && free.bundle.id === b.id) {
       h += '<span class="opick-free">Free shipping with ' + free.min + ' or more ' + mats(free.min) + '</span>';
     }
@@ -435,7 +521,9 @@
       h += '<option value="' + esc(r.id) + '">' + esc(r.label) + '</option>';
     });
     h += '</select>';
-    if (cat.excluded_note) h += '<p class="ord-excluded">' + esc(cat.excluded_note) + '</p>';
+    /* Filled by sync(): a mats order ships fewer places than a game, and
+       says so here instead of repeating the UK and EU line. */
+    h += '<p class="ord-excluded" id="ord-excluded">' + esc(cat.excluded_note || '') + '</p>';
     h += '</div>';
 
     h += '</div></fieldset>';
@@ -445,7 +533,15 @@
   function panel() {
     var h = '';
 
-    showBundleArt = haveArtForAll((cat.bundles || []).map(function (b) { return b.id; }));
+    /* The mats option last: the two editions are what most of this page is
+       about, and someone who already owns the game knows to look past them. */
+    var cards = (cat.bundles || []).slice();
+    var mb = matsBundle();
+    if (mb) cards.push(mb);
+
+    /* Every card in the row, not just the real bundles: one card without a
+       picture in a row that has them is worse than none of them having one. */
+    showBundleArt = haveArtForAll(cards.map(function (b) { return b.id; }));
     showMatArt = haveArtForAll((cat.addons || []).map(function (a) { return a.id; }));
 
     /* Filled by deepLink() when a QR code picked the edition. A scanned
@@ -474,13 +570,20 @@
     h += '<form class="ord-form" id="ord-form" novalidate>';
 
     h += '<fieldset class="ord-step">';
-    h += '<legend><span class="ord-num">1</span> Choose your edition</legend>';
-    h += '<div class="ord-body">';
-    h += '<div class="opicks">' + (cat.bundles || []).map(bundleCard).join('') + '</div>';
+    h += '<legend><span class="ord-num">1</span> <span id="ord-s1-label">Choose your edition</span></legend>';
+    h += '<div class="ord-body" id="ord-s1-body">';
+    h += '<div class="opicks" id="ord-picks">' + cards.map(bundleCard).join('') + '</div>';
+    /* The radios stay in the DOM when this is showing, so the selection is
+       never rebuilt and never lost. Only which of the two is visible moves. */
+    h += '<div class="ochosen" id="ord-chosen" hidden>';
+    h += '<span class="ochosen-txt"><b id="ord-chosen-name"></b><span id="ord-chosen-price" class="mono"></span></span>';
+    h += '<button type="button" class="ochosen-btn" id="ord-change">Change</button>';
+    h += '</div>';
     h += '</div></fieldset>';
 
     h += '<fieldset class="ord-step">';
-    h += '<legend><span class="ord-num">2</span> Add playmats <span class="ord-opt">optional</span></legend>';
+    h += '<legend><span class="ord-num">2</span> <span id="ord-s2-label">Add playmats</span>'
+       + ' <span class="ord-opt" id="ord-s2-opt">optional</span></legend>';
     h += '<div class="ord-body">';
     h += '<p class="ord-hint" id="ord-mat-hint"></p>';
     h += '<div class="omats">' + (cat.addons || []).map(matRow).join('') + '</div>';
@@ -592,6 +695,20 @@
     if ((cat.bundles || []).some(function (b) { return b.id === 'overlord'; })) {
       h += '<p class="shipping-foot">The Overlord Bundle already contains the Board Mat, so it starts one column along.</p>';
     }
+    /* The table above prices a box built around a game. Mats on their own go
+       in a mailer at a flat rate, so they would be wrong in every column of
+       it and get a line of their own instead. Both numbers come from the
+       catalog, so this cannot drift from what checkout charges. */
+    var mo = cat.mats_only;
+    if (mo) {
+      var one = mo.shipping_quotes && mo.shipping_quotes['1'];
+      var rate = one && one[(mo.regions[0] || {}).id];
+      if (typeof rate === 'number') {
+        h += '<p class="shipping-foot"><b>Playmats with no game</b> post in a mailer at a flat '
+           + esc(money(rate)) + ', free with ' + mo.free_from_mats + ' or more, '
+           + esc((mo.regions || []).map(function (r) { return r.label; }).join(' and ')) + ' only.</p>';
+      }
+    }
 
     host.innerHTML = h;
   }
@@ -602,16 +719,32 @@
     var b = bundle(sel.bundle);
     var p = cat.pickup || {};
 
-    /* step 2: what can be added, and why not */
+    /* step 1: folded to a line once there is something to fold */
+    var folded = !!b && !step1Open;
+    if (els.picks) els.picks.hidden = folded;
+    if (els.chosen) els.chosen.hidden = !folded;
+    if (folded) {
+      els.chosenName.textContent = b.name;
+      /* The mats option has no price until step 2 is answered, so the line
+         shows what is in the order instead of a figure that is not one. */
+      els.chosenPrice.textContent = b.isMats
+        ? (matCount() ? matCount() + ' ' + mats(matCount()) : 'No mats picked yet')
+        : money(b.price_cents);
+    }
+    if (els.s1Label) {
+      els.s1Label.textContent = b && b.isMats ? 'Your order' : 'Choose your edition';
+    }
+
+    /* step 2: optional beside a game, the whole order without one */
+    if (els.s2Label) els.s2Label.textContent = b && b.isMats ? 'Pick your playmats' : 'Add playmats';
+    if (els.s2Opt) els.s2Opt.hidden = !!(b && b.isMats);
+
+    /* what can be added, and why not */
     if (els.matHint) {
-      /* Point down the page only when there is something down there. The
-         mats-only section is absent whenever the service stops listing it,
-         and an older service does not send the block at all, so this must
-         not promise it on the strength of being deployed. */
       els.matHint.textContent = !b
         ? 'Choose an edition first, and the playmats will open up.'
-          + (matsCfg() ? ' Buying mats on their own is further down the page.' : '')
-        : 'Full size 24" × 10" mats, rubber backed. Add as many as you like, one of each.';
+        : 'Full size 24" × 10" mats, rubber backed.'
+          + (b.isMats ? ' Pick at least one, one of each.' : ' Add as many as you like, one of each.');
     }
 
     Array.prototype.forEach.call(root.querySelectorAll('.omat'), function (row) {
@@ -669,10 +802,41 @@
     if (els.confirmRow) els.confirmRow.hidden = sel.delivery !== 'pickup';
     if (els.regionRow) els.regionRow.hidden = sel.delivery !== 'ship';
 
+    /* Mats on their own go fewer places than a game does. The service
+       refuses the rest outright, so offering them here would only produce a
+       rejection at the last click. Hidden AND disabled: hidden alone still
+       leaves the option selectable from the keyboard in some browsers. */
+    var allowed = null;
+    if (b && b.isMats && cat.mats_only) {
+      allowed = (cat.mats_only.regions || []).map(function (r) { return r.id; });
+    }
+    var picker = document.getElementById('ord-region');
+    if (picker) {
+      Array.prototype.forEach.call(picker.options, function (o) {
+        var ok = !o.value || !allowed || allowed.indexOf(o.value) >= 0;
+        o.hidden = !ok;
+        o.disabled = !ok;
+      });
+      /* Switching to mats with a now-impossible region already chosen. */
+      if (allowed && sel.region && allowed.indexOf(sel.region) < 0) {
+        sel.region = null;
+        picker.value = '';
+      }
+    }
+    if (els.excluded) {
+      els.excluded.textContent = allowed && cat.mats_only
+        ? cat.mats_only.note
+        : (cat.excluded_note || '');
+    }
+
     /* the running total */
     var lines = '';
     if (b) {
-      lines += '<div><dt>' + esc(b.name) + '</dt><dd>' + money(b.price_cents) + '</dd></div>';
+      /* No line for the mats option: it is a choice, not an item, and a
+         "$0" row above the mats it is made of reads as a bug. */
+      if (!b.isMats) {
+        lines += '<div><dt>' + esc(b.name) + '</dt><dd>' + money(b.price_cents) + '</dd></div>';
+      }
       (cat.addons || []).forEach(function (a) {
         if (sel.addons[a.id]) {
           lines += '<div><dt>' + esc(a.name) + '</dt><dd>' + money(a.price_cents) + '</dd></div>';
@@ -692,6 +856,8 @@
     if (els.total) {
       if (!b) {
         els.total.innerHTML = '<small>Choose an edition to start</small>';
+      } else if (b.isMats && !matCount()) {
+        els.total.innerHTML = '<small>Pick a playmat to start</small>';
       } else if (sel.delivery === 'ship' && !sel.region) {
         els.total.innerHTML = money(itemsTotal()) + '<small>plus shipping</small>';
       } else if (sel.delivery === 'ship') {
@@ -798,6 +964,15 @@
 
   function wire() {
     els.form = document.getElementById('ord-form');
+    els.picks = document.getElementById('ord-picks');
+    els.chosen = document.getElementById('ord-chosen');
+    els.chosenName = document.getElementById('ord-chosen-name');
+    els.chosenPrice = document.getElementById('ord-chosen-price');
+    els.change = document.getElementById('ord-change');
+    els.s1Label = document.getElementById('ord-s1-label');
+    els.s2Label = document.getElementById('ord-s2-label');
+    els.s2Opt = document.getElementById('ord-s2-opt');
+    els.excluded = document.getElementById('ord-excluded');
     els.matHint = document.getElementById('ord-mat-hint');
     els.free = document.getElementById('ord-free');
     els.pickupAmt = document.getElementById('ord-pickup-amt');
@@ -862,6 +1037,7 @@
 
       if (t.name === 'ord-bundle') {
         sel.bundle = t.value;
+        step1Open = false;
         /* Once they have chosen for themselves the scan notice is either
            redundant or, if they switched edition, untrue. */
         showScan(null);
@@ -896,6 +1072,18 @@
       if (els.zoom && els.zoom.open) zoomPaint();
     });
 
+    if (els.change) {
+      els.change.addEventListener('click', function () {
+        step1Open = true;
+        sync();
+        /* Focus the card that is already chosen, so reopening lands on the
+           current answer rather than at the top of the list. */
+        var on = root.querySelector('input[name="ord-bundle"]:checked')
+              || root.querySelector('input[name="ord-bundle"]:not(:disabled)');
+        if (on) on.focus();
+      });
+    }
+
     els.form.addEventListener('submit', function (e) {
       e.preventDefault();
       if (!ready()) return;
@@ -906,7 +1094,13 @@
   /* ---------- checkout ---------- */
 
   function checkout() {
-    var body = { bundle: sel.bundle, addons: {}, delivery: sel.delivery };
+    /* The service has no "mats" bundle. An explicit null says this is a
+       mats-only order on purpose, rather than a bundle we forgot to send. */
+    var body = {
+      bundle: sel.bundle === MATS_ID ? null : sel.bundle,
+      addons: {},
+      delivery: sel.delivery
+    };
     Object.keys(sel.addons).forEach(function (id) { if (sel.addons[id]) body.addons[id] = 1; });
     if (sel.delivery === 'ship') body.region = sel.region;
 
@@ -957,6 +1151,10 @@
     }
     if (code === 'bundle_unavailable') {
       reload('That edition has just sold out. The list below is up to date now.');
+      return;
+    }
+    if (code === 'mats_only_unavailable') {
+      reload('Playmats are no longer sold on their own. You can still add them to a game.');
       return;
     }
     if (code === 'pickup_closed') {
@@ -1085,339 +1283,9 @@
     }
   }
 
-  /* ============================================================
-     MATS WITH NO GAME (SPEC §3a)
-
-     Its own section, its own order. A buyer who already owns the game has
-     no edition to choose, so putting them through step 1 to reach step 2
-     would mean inventing a "none" edition and explaining it.
-
-     Everything it shows comes from cat.mats_only: the mat list, the flat
-     shipping amounts, where free starts, the region it ships to and the
-     note explaining why that list is short. The page works out no money.
-     cat.mats_only is null when standalone mats are off sale, and then this
-     section does not render at all.
-     ============================================================ */
-
-  var msel = { addons: {} };
-  var mels = {};
-
-  function matsCfg() {
-    return cat && cat.mats_only ? cat.mats_only : null;
-  }
-
-  function matsCount() {
-    var n = 0;
-    Object.keys(msel.addons).forEach(function (k) { if (msel.addons[k]) n++; });
-    return n;
-  }
-
-  /* mats_only.shipping_quotes[count][region]. Keyed by total mats from 1 up,
-     and the free tier arrives as a 0, so the page never works out where free
-     starts or what it costs to get there. */
-  function matsQuote() {
-    var cfg = matsCfg();
-    var n = matsCount();
-    if (!cfg || !n) return null;
-    var row = cfg.shipping_quotes && cfg.shipping_quotes[String(n)];
-    var r = matsRegion();
-    if (!row || !r || typeof row[r.id] !== 'number') return null;
-    return row[r.id];
-  }
-
-  /* The one region standalone mats ship to. A list in the response rather
-     than a constant here, so adding a second one is a service change. */
-  function matsRegion() {
-    var cfg = matsCfg();
-    return cfg && cfg.regions && cfg.regions.length ? cfg.regions[0] : null;
-  }
-
-  function matsSellable() {
-    var cfg = matsCfg();
-    if (!cfg) return [];
-    return (cat.addons || []).filter(function (a) {
-      return (cfg.addable_addons || []).indexOf(a.id) >= 0;
-    });
-  }
-
-  function matsItemsTotal() {
-    var t = 0;
-    (cat.addons || []).forEach(function (a) { if (msel.addons[a.id]) t += a.price_cents; });
-    return t;
-  }
-
-  function matsCanAdd(id) {
-    var cfg = matsCfg();
-    var a = addon(id);
-    if (!cfg || !a || !a.available) return false;
-    if ((cfg.addable_addons || []).indexOf(id) < 0) return false;
-    if (!msel.addons[id] && matsCount() >= cfg.max_mats) return false;
-    return true;
-  }
-
-  function matsReady() {
-    return !!matsCfg() && matsCount() > 0;
-  }
-
-  /* "Add 1 more and shipping is free", but only when there are that many
-     mats actually left to add. Promising a tier nobody can reach is worse
-     than saying nothing. */
-  function matsFreeNudge() {
-    var cfg = matsCfg();
-    var n = matsCount();
-    if (!cfg || !n || n >= cfg.free_from_mats) return '';
-    var need = cfg.free_from_mats - n;
-    var spare = matsSellable().filter(function (a) {
-      return a.available && !msel.addons[a.id];
-    }).length;
-    if (spare < need) return '';
-    return 'Add ' + need + ' more ' + mats(need) + ' and shipping is free.';
-  }
-
-  /* Deliberately not matRow(): no close-up button. The close-up lives in the
-     panel above with its one <dialog>, and a second copy down here would
-     duplicate every id in it. */
-  function matsRow(a) {
-    var h = '';
-    h += '<div class="omat" data-mmat="' + esc(a.id) + '">';
-    h += '<div class="omat-in">';
-    h += '<label class="omat-pick">';
-    h += '<input type="checkbox" name="mats-addon" value="' + esc(a.id) + '">';
-    h += '<span class="omat-body">';
-    h += '<span class="omat-name">' + esc(a.name) + '</span>';
-    h += '<span class="omat-price">' + money(a.price_cents);
-    if (a.msrp_cents) h += ' <s>' + money(a.msrp_cents) + '</s>';
-    h += '</span>';
-    h += '<span class="omat-state mono"></span>';
-    h += '</span></label>';
-    h += '</div></div>';
-    return h;
-  }
-
-  function matsPanel() {
-    var cfg = matsCfg();
-    var rows = matsSellable();
-    var h = '';
-
-    /* Sold out needs its own lede. The full one tells the buyer to tick the
-       mats they want, which reads as a broken page next to a sold-out
-       notice and no form. */
-    var soldOut = !rows.length || !cfg.available;
-
-    h += '<div class="mo-head">';
-    h += '<h3>Already have the game?</h3>';
-    h += '<p>Playmats on their own, with no game in the order.';
-    if (!soldOut) {
-      h += ' This is separate from the panel above: tick the mats you want '
-         + 'here and check out from this section.';
-    }
-    h += '</p>';
-    h += '</div>';
-
-    if (soldOut) {
-      h += '<p class="mo-none">They are sold out on their own for now. '
-         + 'Email <a href="mailto:' + MAIL + '">' + MAIL + '</a> and we will '
-         + 'tell you if more come back.</p>';
-      return h;
-    }
-
-    h += '<form class="ord-form" id="mats-form" novalidate>';
-    h += '<div class="ord-body">';
-    h += '<p class="ord-hint">Full size 24" × 10" mats, rubber backed. One of each.</p>';
-    h += '<div class="omats">' + rows.map(matsRow).join('') + '</div>';
-    h += '<p class="ord-free" id="mats-free" aria-live="polite" hidden></p>';
-    h += '</div>';
-
-    h += '<div class="ord-sum">';
-    h += '<dl class="ord-lines" id="mats-lines"></dl>';
-    h += '<p class="ord-total"><span>Total</span><b id="mats-total"></b></p>';
-    if (cat.tax && cat.tax.enabled && cat.tax.note) {
-      h += '<p class="ord-tax">' + esc(cat.tax.note) + '</p>';
-    }
-    h += '<p class="ord-err" id="mats-err" role="alert" hidden></p>';
-    h += '<button class="btn ord-pay" id="mats-pay" type="submit" disabled>' + PAY_LABEL + '</button>';
-    if (cfg.note) h += '<p class="ord-fine">' + esc(cfg.note) + '</p>';
-    h += '<p class="ord-fine">Card payment is handled by Stripe on their own secure page.</p>';
-    h += '</div>';
-
-    h += '</form>';
-    return h;
-  }
-
-  function matsSync() {
-    var cfg = matsCfg();
-    if (!cfg || !mels.form) return;
-
-    Array.prototype.forEach.call(matsRoot.querySelectorAll('.omat'), function (row) {
-      var id = row.getAttribute('data-mmat');
-      var box = row.querySelector('input');
-      var state = row.querySelector('.omat-state');
-      var a = addon(id);
-      var note = '';
-
-      box.disabled = !matsCanAdd(id) && !msel.addons[id];
-      row.classList.toggle('is-off', box.disabled && !msel.addons[id]);
-
-      if (!a) {
-        note = '';
-      } else if (!a.available) {
-        note = 'Sold out';
-        row.classList.add('is-out');
-      } else if (box.disabled) {
-        note = 'Limit reached';
-      } else if (typeof a.remaining === 'number') {
-        note = a.remaining + ' left';
-      }
-      if (state) state.textContent = note;
-    });
-
-    if (mels.free) {
-      var nudge = matsFreeNudge();
-      mels.free.textContent = nudge;
-      mels.free.hidden = !nudge;
-    }
-
-    var lines = '';
-    (cat.addons || []).forEach(function (a) {
-      if (msel.addons[a.id]) {
-        lines += '<div><dt>' + esc(a.name) + '</dt><dd>' + money(a.price_cents) + '</dd></div>';
-      }
-    });
-    var r = matsRegion();
-    if (matsCount()) {
-      var s = matsQuote();
-      lines += '<div><dt>Shipping to ' + esc(r ? r.label : 'you') + '</dt><dd>'
-             + (s === null ? '' : shipMoney(s)) + '</dd></div>';
-    }
-    if (mels.lines) mels.lines.innerHTML = lines;
-
-    if (mels.total) {
-      if (!matsCount()) {
-        mels.total.innerHTML = '<small>Pick a playmat to start</small>';
-      } else {
-        var ship = matsQuote();
-        mels.total.textContent = money(matsItemsTotal() + (ship || 0));
-      }
-    }
-
-    if (mels.pay) mels.pay.disabled = !matsReady();
-  }
-
-  function matsShowError(msg) {
-    if (!mels.err) return;
-    mels.err.textContent = msg || '';
-    mels.err.hidden = !msg;
-  }
-
-  function matsWire() {
-    mels = {};
-    mels.form = document.getElementById('mats-form');
-    if (!mels.form) return;
-    mels.free = document.getElementById('mats-free');
-    mels.lines = document.getElementById('mats-lines');
-    mels.total = document.getElementById('mats-total');
-    mels.err = document.getElementById('mats-err');
-    mels.pay = document.getElementById('mats-pay');
-
-    matsRoot.addEventListener('change', function (e) {
-      var t = e.target;
-      if (!t || t.name !== 'mats-addon') return;
-      if (t.checked && !matsCanAdd(t.value)) { t.checked = false; return; }
-      msel.addons[t.value] = t.checked;
-      matsShowError('');
-      matsSync();
-    });
-
-    mels.form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      if (!matsReady()) return;
-      matsCheckout();
-    });
-  }
-
-  function matsCheckout() {
-    var r = matsRegion();
-    /* An explicit null, not an absent key: the service reads both the same
-       way, and sending it says this is a mats-only order on purpose rather
-       than a bundle this page forgot to put in. */
-    var body = { bundle: null, addons: {}, delivery: 'ship', region: r ? r.id : null };
-    Object.keys(msel.addons).forEach(function (id) { if (msel.addons[id]) body.addons[id] = 1; });
-
-    matsShowError('');
-    mels.pay.disabled = true;
-    mels.pay.textContent = 'Opening checkout…';
-
-    if (typeof gtag === 'function') {
-      gtag('event', 'begin_checkout', { items: [{ item_id: 'mats_only' }] });
-    }
-
-    fetch(API + '/api/checkout', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body)
-    }).then(function (res) {
-      return res.json().catch(function () { return {}; }).then(function (data) {
-        return { status: res.status, ok: res.ok, data: data };
-      });
-    }).then(function (r2) {
-      if (r2.ok && r2.data && r2.data.url) {
-        window.location.href = r2.data.url;
-        return;
-      }
-      mels.pay.textContent = PAY_LABEL;
-      mels.pay.disabled = !matsReady();
-      matsHandleError(r2.data || {});
-    }).catch(function () {
-      mels.pay.textContent = PAY_LABEL;
-      mels.pay.disabled = !matsReady();
-      matsShowError('We could not reach the store. Check your connection and try again, or email ' + MAIL + '.');
-    });
-  }
-
-  function matsHandleError(data) {
-    var code = data.error;
-    if (code === 'out_of_stock') {
-      var a = addon(data.item);
-      var name = (a && a.name) || 'One of those playmats';
-      var left = typeof data.remaining === 'number'
-        ? (data.remaining === 0 ? ' There are none left.' : ' Only ' + data.remaining + ' left.')
-        : '';
-      load(null, name + ' sold out while you were choosing.' + left + ' The counts here are up to date now.', 'mats');
-      return;
-    }
-    if (code === 'mats_only_unavailable') {
-      load(null, 'Playmats are no longer sold on their own. You can still add them to a game in the panel above.', 'mats');
-      return;
-    }
-    if (code === 'checkout_unavailable') {
-      matsShowError('Ordering is temporarily unavailable. Email ' + MAIL + ' and we will take your order by hand.');
-      return;
-    }
-    matsShowError('Something went wrong putting that order together. Email ' + MAIL + ' and we will take it by hand.');
-  }
-
-  /* Rendered from the same catalog response as the panel, so the two cannot
-     show different stock counts. */
-  function matsRender() {
-    if (!matsRoot) return;
-    msel = { addons: {} };
-    if (!matsCfg()) {
-      matsRoot.innerHTML = '';
-      matsRoot.hidden = true;
-      return;
-    }
-    matsRoot.hidden = false;
-    matsRoot.innerHTML = matsPanel();
-    matsWire();
-    matsSync();
-  }
-
   /* ---------- load ---------- */
 
-  /* `where` says which section a message belongs to, 'order' or 'mats'.
-     A mat that sold out under a mats-only order has to report it in that
-     section: the panel's own error box is a long way up the page. */
-  function load(keep, message, where) {
+  function load(keep, message) {
     root.innerHTML = '<p class="ord-boot">Loading the store…</p>';
 
     fetch(API + '/api/catalog', { headers: { Accept: 'application/json' } })
@@ -1432,6 +1300,7 @@
            order summary all read cat.addons. */
         cat.addons = orderAddons(cat.addons);
         sel = { bundle: null, addons: {}, delivery: null, region: null, confirm: false };
+        step1Open = true;
         /* Delivery has no default while pickup is offered. With pickup off
            there is nothing to choose, so it starts as shipping. */
         if (!(cat.pickup || {}).available) sel.delivery = 'ship';
@@ -1440,16 +1309,10 @@
         if (keep) restore(keep); else deepLink();
         sync();
         rateTable();
-        matsRender();
-        if (message) {
-          if (where === 'mats') matsShowError(message);
-          else showError(message);
-        }
+        if (message) showError(message);
       })
       .catch(function () {
         down('The store is not responding right now.');
-        /* The panel says it, so this section would only say it twice. */
-        if (matsRoot) { matsRoot.innerHTML = ''; matsRoot.hidden = true; }
       });
   }
 
