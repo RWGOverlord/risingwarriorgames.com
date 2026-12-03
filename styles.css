@@ -1159,6 +1159,12 @@ h1,h2,h3,h4{color:var(--ink); margin:0}
 /* The thumbnail is its own button so it can enlarge rather than tick the
    box. align-self:stretch would make a short row's picture tall, so the
    aspect-ratio on the image governs and the button hugs it. */
+/* A thumbnail with no close-up behind it: same slot as .omat-zoom, but a
+   span rather than a button, because there is nothing to open. */
+.omat-still{flex:0 0 clamp(84px,24vw,132px); display:block; overflow:hidden;
+  border-radius:var(--r); background:var(--white)}
+.omat-still img{width:100%; aspect-ratio:12/7; object-fit:contain; display:block}
+
 .omat-zoom{flex:0 0 clamp(84px,24vw,132px); display:block; position:relative; padding:0;
   border:0; border-radius:2px; overflow:hidden; background:var(--green-tint);
   cursor:zoom-in; -webkit-appearance:none; appearance:none}

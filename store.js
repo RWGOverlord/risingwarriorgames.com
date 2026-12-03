@@ -44,7 +44,7 @@
     },
     horde: {
       tag: 'Best value',
-      items: ['194-card core game, all stretch goals', 'Misfits Mini Expansion, so all 68 Survivors are unique', 'Only available in this bundle']
+      items: ['194-card core game, all stretch goals', 'Misfits Mini Expansion, so all 68 Survivors are unique', 'Cheaper than buying the two separately']
     },
     /* Unlisted since 2026-11-26, so the catalog no longer sends it. Kept so
        it renders again if RWGStore lists it again. */
@@ -60,9 +60,12 @@
      after the listed ones. The Board Mat leads: it is the one every table
      uses, holding the Purchase Row and the Wasteland. */
   var MAT_COPY = {
-    mat_board: 'Sits in the middle of the table and holds the Purchase Row, the Wasteland, and the Action and Scavenger cards.'
+    mat_board: 'Sits in the middle of the table and holds the Purchase Row, the Wasteland, and the Action and Scavenger cards.',
+    mini_expansion: '20 new Survivors: 9 Holiday Horde built on US holidays, 8 Misfits suggested by backers, and 3 based on real backers. Comes with a card explaining the swap.'
   };
-  var MAT_ORDER = ['mat_board', 'mat_night_1', 'mat_night_2', 'mat_night_3', 'mat_night_4'];
+  /* The expansion leads: it is the cheapest thing here, it posts free, and
+     it is what someone who already owns the game is most likely after. */
+  var MAT_ORDER = ['mini_expansion', 'mat_board', 'mat_night_1', 'mat_night_2', 'mat_night_3', 'mat_night_4'];
 
   function orderAddons(list) {
     var rank = function (a) { var i = MAT_ORDER.indexOf(a.id); return i < 0 ? MAT_ORDER.length : i; };
@@ -98,6 +101,13 @@
     mats: {
       base: 'Playmats', ext: 'png', w: [360, 620],
       alt: 'The playmats'
+    },
+    /* No zoom: the close-up viewer steps through the mats, and dropping a
+       card fan into that sequence would make the arrows jump between two
+       different kinds of thing. */
+    mini_expansion: {
+      base: 'Mini_Expansion_Holiday', ext: 'png', w: [400, 700],
+      alt: ''
     },
 
     /* The mats carry no alt text on purpose. Each thumbnail sits beside its
@@ -183,27 +193,47 @@
 
   /* ---------- lookups ---------- */
 
-  /* The mats option as a bundle-shaped object, or null when the service is
-     not listing standalone mats. Built fresh each call so its `available`
-     and its mat list follow the catalog, like any real bundle. */
+  function noGameCfg() {
+    return (cat && (cat.no_game || cat.mats_only)) || null;
+  }
+
+  /* Only mats decide what shipping costs. The Mini Expansion is a handful
+     of cards that rides along in whatever the mats already needed, so it
+     must not count toward the free-shipping tier. The service enforces the
+     same split; this is the page agreeing with it. */
+  function isMat(a) {
+    return !a || a.kind !== 'extra';
+  }
+
+  /* The no-game option as a bundle-shaped object, or null when the service
+     is not listing it. Built fresh each call so its `available` and its
+     item list follow the catalog, like any real bundle. */
   function matsBundle() {
-    var m = cat && cat.mats_only;
+    /* no_game from 2026-12-02; mats_only was its name until then. Reading
+       both means this page can deploy before the service does, which is how
+       it ships without a window where the card points at nothing. */
+    var m = noGameCfg();
     if (!m) return null;
     var where = (m.regions || []).map(function (r) { return r.label; }).join(' and ');
+    /* The bullets are built from the catalog, not written here: they state
+       the free tier and the one region it ships to, and both are config. */
+    var items = ['No game in the box, for anyone who already has one'];
+    var expansion = addon('mini_expansion');
+    if (expansion && (m.addable_addons || []).indexOf('mini_expansion') >= 0) {
+      items.push('The Mini Expansion ships free on its own');
+    }
+    items.push('Free shipping on ' + m.free_from_mats + ' playmats or more');
+    items.push(where ? 'Ships to ' + where + ' only' : 'Limited shipping');
     return {
       id: MATS_ID,
       isMats: true,
-      name: 'Just the playmats',
+      name: 'Extras only',
       price_cents: 0,
       msrp_cents: 0,
       available: !!m.available,
       max_added_mats: m.max_mats,
       addable_addons: m.addable_addons || [],
-      items: [
-        'No game in the box, for anyone who already has one',
-        'Free shipping on ' + m.free_from_mats + ' or more',
-        where ? 'Ships to ' + where + ' only' : 'Limited shipping'
-      ]
+      items: items
     };
   }
 
@@ -235,7 +265,16 @@
     return ids.length > 0;
   }
 
+  /* Mats ticked. Not every add-on: the expansion is not a mat and must not
+     count toward the mat cap or the free-shipping tier. */
   function matCount() {
+    var n = 0;
+    Object.keys(sel.addons).forEach(function (k) { if (sel.addons[k] && isMat(addon(k))) n++; });
+    return n;
+  }
+
+  /* Anything ticked at all, mats or extras. What makes an order an order. */
+  function itemCount() {
     var n = 0;
     Object.keys(sel.addons).forEach(function (k) { if (sel.addons[k]) n++; });
     return n;
@@ -246,9 +285,11 @@
   function quote(region) {
     if (!sel.bundle || !region) return null;
     if (sel.bundle === MATS_ID) {
-      /* mats_only.shipping_quotes[total mats][region]: flat, and the free
+      /* no_game.shipping_quotes[mats in the order][region]: flat, and each free
          tier arrives as a 0. Nothing here works out where free starts. */
-      var m = cat.mats_only;
+      var m = noGameCfg();
+      /* Keyed by mats in the order, 0 upward. Only mats move the price: the
+         expansion rides along, and "0" is the extras-only parcel. */
       var row = m && m.shipping_quotes && m.shipping_quotes[String(matCount())];
       return row && typeof row[region] === 'number' ? row[region] : null;
     }
@@ -300,12 +341,16 @@
        shipping sale does not apply to it. Only nudge toward a tier there are
        actually enough mats left to reach. */
     if (b.isMats) {
-      var m = cat.mats_only;
-      if (!m || !n) return '';
+      var m = noGameCfg();
+      if (!m) return '';
+      /* Nothing ticked, or extras only: shipping is already free, and
+         "add 4 more and it is free" beside a free order reads as a bug. */
+      if (!n) return itemCount() ? 'Shipping is free on this order.' : '';
       if (n >= m.free_from_mats) return 'Shipping is free on this order.';
       var need = m.free_from_mats - n;
       var spare = 0;
       (cat.addons || []).forEach(function (a) {
+        if (!isMat(a)) return; // an extra will not get anyone to the tier
         if (a.available && !sel.addons[a.id] && (b.addable_addons || []).indexOf(a.id) >= 0) spare++;
       });
       if (spare < need) return '';
@@ -341,15 +386,16 @@
     if (!b || !a) return false;
     if (!a.available) return false;
     if ((b.addable_addons || []).indexOf(id) < 0) return false;
-    if (!sel.addons[id] && matCount() >= b.max_added_mats) return false;
+    /* The cap is on mats. An extra is never what fills it up. */
+    if (isMat(a) && !sel.addons[id] && matCount() >= b.max_added_mats) return false;
     return true;
   }
 
   function ready() {
     if (!sel.bundle) return false;
     /* The other two cards are an order on their own. This one is not: the
-       mats are the whole of it. */
-    if (sel.bundle === MATS_ID && matCount() === 0) return false;
+       add-ons are the whole of it, and any one of them will do. */
+    if (sel.bundle === MATS_ID && itemCount() === 0) return false;
     if (sel.delivery === 'pickup') return !!sel.confirm;
     if (sel.delivery === 'ship') return !!sel.region;
     return false;
@@ -428,12 +474,18 @@
        are hard to tell apart at this size. The rest of the row still picks. */
     h += '<div class="omat" data-mat="' + esc(a.id) + '">';
     h += '<div class="omat-in">';
-    if (showMatArt) {
+    /* The magnifier needs close-up widths in ART. The Mini Expansion has
+       none: the viewer steps through the mats with arrow keys, and dropping
+       a card fan into that sequence would make them jump between two
+       different kinds of thing. It still gets a thumbnail. */
+    if (showMatArt && ART[a.id] && ART[a.id].zoom) {
       h += '<button class="omat-zoom" type="button" data-zoom="' + esc(a.id) + '"'
          + ' aria-label="' + esc('View ' + a.name + ' close up') + '">'
          + art(a.id, '132px')
          + '<span class="omat-mag" aria-hidden="true">' + MAGNIFIER + '</span>'
          + '</button>';
+    } else if (showMatArt) {
+      h += '<span class="omat-still">' + art(a.id, '132px') + '</span>';
     }
     h += '<label class="omat-pick">';
     h += '<input type="checkbox" name="ord-addon" value="' + esc(a.id) + '">';
@@ -699,13 +751,18 @@
        in a mailer at a flat rate, so they would be wrong in every column of
        it and get a line of their own instead. Both numbers come from the
        catalog, so this cannot drift from what checkout charges. */
-    var mo = cat.mats_only;
+    var mo = noGameCfg();
     if (mo) {
+      /* Key "1" is one mat, present in both the old and the new shape. */
       var one = mo.shipping_quotes && mo.shipping_quotes['1'];
       var rate = one && one[(mo.regions[0] || {}).id];
       if (typeof rate === 'number') {
-        h += '<p class="shipping-foot"><b>Playmats with no game</b> post in a mailer at a flat '
-           + esc(money(rate)) + ', free with ' + mo.free_from_mats + ' or more, '
+        /* Name the expansion only while it is actually on sale on its own:
+           the catalog decides, not this file. */
+        var hasExtra = (mo.addable_addons || []).some(function (id) { return !isMat(addon(id)); });
+        h += '<p class="shipping-foot"><b>Add-ons with no game</b> post in a mailer: a flat '
+           + esc(money(rate)) + ' for playmats, free with ' + mo.free_from_mats + ' or more'
+           + (hasExtra ? ', and free for the Mini Expansion on its own' : '') + '. '
            + esc((mo.regions || []).map(function (r) { return r.label; }).join(' and ')) + ' only.</p>';
       }
     }
@@ -728,7 +785,7 @@
       /* The mats option has no price until step 2 is answered, so the line
          shows what is in the order instead of a figure that is not one. */
       els.chosenPrice.textContent = b.isMats
-        ? (matCount() ? matCount() + ' ' + mats(matCount()) : 'No mats picked yet')
+        ? (itemCount() ? itemCount() + (itemCount() === 1 ? ' item' : ' items') : 'Nothing picked yet')
         : money(b.price_cents);
     }
     if (els.s1Label) {
@@ -736,15 +793,17 @@
     }
 
     /* step 2: optional beside a game, the whole order without one */
-    if (els.s2Label) els.s2Label.textContent = b && b.isMats ? 'Pick your playmats' : 'Add playmats';
+    if (els.s2Label) {
+      els.s2Label.textContent = b && b.isMats ? 'Pick what you want' : 'Add playmats and extras';
+    }
     if (els.s2Opt) els.s2Opt.hidden = !!(b && b.isMats);
 
     /* what can be added, and why not */
     if (els.matHint) {
       els.matHint.textContent = !b
-        ? 'Choose an edition first, and the playmats will open up.'
-        : 'Full size 24" × 10" mats, rubber backed.'
-          + (b.isMats ? ' Pick at least one, one of each.' : ' Add as many as you like, one of each.');
+        ? 'Choose an edition first, and these will open up.'
+        : 'Playmats are full size 24" × 10", rubber backed. One of each.'
+          + (b.isMats ? ' Pick at least one thing.' : '');
     }
 
     Array.prototype.forEach.call(root.querySelectorAll('.omat'), function (row) {
@@ -807,8 +866,8 @@
        rejection at the last click. Hidden AND disabled: hidden alone still
        leaves the option selectable from the keyboard in some browsers. */
     var allowed = null;
-    if (b && b.isMats && cat.mats_only) {
-      allowed = (cat.mats_only.regions || []).map(function (r) { return r.id; });
+    if (b && b.isMats && noGameCfg()) {
+      allowed = (noGameCfg().regions || []).map(function (r) { return r.id; });
     }
     var picker = document.getElementById('ord-region');
     if (picker) {
@@ -824,8 +883,8 @@
       }
     }
     if (els.excluded) {
-      els.excluded.textContent = allowed && cat.mats_only
-        ? cat.mats_only.note
+      els.excluded.textContent = allowed && noGameCfg()
+        ? noGameCfg().note
         : (cat.excluded_note || '');
     }
 
@@ -856,8 +915,8 @@
     if (els.total) {
       if (!b) {
         els.total.innerHTML = '<small>Choose an edition to start</small>';
-      } else if (b.isMats && !matCount()) {
-        els.total.innerHTML = '<small>Pick a playmat to start</small>';
+      } else if (b.isMats && !itemCount()) {
+        els.total.innerHTML = '<small>Pick something to start</small>';
       } else if (sel.delivery === 'ship' && !sel.region) {
         els.total.innerHTML = money(itemsTotal()) + '<small>plus shipping</small>';
       } else if (sel.delivery === 'ship') {
@@ -893,7 +952,7 @@
     var id = zoomIds[zoomAt];
     var a = ART[id];
     var item = addon(id);
-    if (!a || !item) return;
+    if (!a || !a.zoom || !item) return;
 
     var small = '/images/opt/' + a.base + '-' + a.zoom[0] + '.' + a.ext;
     var large = '/images/opt/' + a.base + '-' + a.zoom[1] + '.' + a.ext;
@@ -1153,8 +1212,8 @@
       reload('That edition has just sold out. The list below is up to date now.');
       return;
     }
-    if (code === 'mats_only_unavailable') {
-      reload('Playmats are no longer sold on their own. You can still add them to a game.');
+    if (code === 'no_game_unavailable') {
+      reload('Add-ons are no longer sold on their own. You can still add them to a game.');
       return;
     }
     if (code === 'pickup_closed') {

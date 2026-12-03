@@ -60,6 +60,9 @@ TARGETS=(
   # add-ons (3-up desktop, 1-up mobile)
   "mini_expansion.png           360 620"
   "Playmats.png                 360 620"
+  # The card fan on the "Extras only" card in step 1. Same slot as the two
+  # box shots beside it, so the same widths.
+  "Mini_Expansion_Holiday.png   400 700"
   "Trackers_Addon.png           360 620"
 
   # order panel: the three edition cards. These masters are prepared by
