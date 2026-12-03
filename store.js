@@ -1163,6 +1163,15 @@
     Object.keys(sel.addons).forEach(function (id) { if (sel.addons[id]) body.addons[id] = 1; });
     if (sel.delivery === 'ship') body.region = sel.region;
 
+    /* The page-view counter answers asynchronously, so it can land after
+       this file has run. Read the ref at click time, never at load.
+       Optional by contract (RWGStore SPEC "view_ref", T-21): a valid one
+       becomes the Stripe session's client_reference_id, and a missing or
+       malformed one is dropped there rather than refused. No ref, no key:
+       attribution must never cost or delay a sale. */
+    var viewRef = document.documentElement.dataset.rwgViewRef;
+    if (typeof viewRef === 'string' && viewRef) body.view_ref = viewRef;
+
     showError('');
     els.pay.disabled = true;
     els.pay.textContent = 'Opening checkout…';
