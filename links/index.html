@@ -1,6 +1,17 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- The featured picture is the largest thing on the screen, so it is what
+     Largest Contentful Paint waits for, and the parser does not reach it
+     until two thirds of the way down the document, by which time both
+     third-party tags are already using the connection. Asking for it up here
+     puts its request first instead of last. Charset leads, so it stays inside
+     the first 1024 bytes where the parser looks for it. -->
+<link rel="preload" as="image" href="/images/opt/Horde_Bundle-760.jpg" fetchpriority="high">
+
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-J8B76D89RC"></script>
 <script>
@@ -26,8 +37,6 @@ fbq('track', 'PageView');
 src="https://www.facebook.com/tr?id=2085516798873588&ev=PageView&noscript=1"
 /></noscript>
 <!-- End Meta Pixel -->
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Rising Warrior Games | Links</title>
 <meta name="description" content="Zombie Overlord, the next game, the free Tabletop Simulator mod and the artist behind the art. Every link from the Rising Warrior Games bio.">
 
@@ -190,8 +199,15 @@ src="https://www.facebook.com/tr?id=2085516798873588&ev=PageView&noscript=1"
 
   <header class="top">
     <div class="avatar">
-      <img src="/images/opt/RISING_LOGO_VECTOR-220.png" width="220" height="219"
-           alt="Rising Warrior Games" fetchpriority="high">
+      <!-- No fetchpriority here on purpose. It had one, and since it comes
+           first in the document it was beating the featured picture to the
+           connection and pushing LCP out. The small file covers most phones
+           at this size; only a 2x screen pulls the larger one. -->
+      <img src="/images/opt/RISING_LOGO_VECTOR-220.png"
+           srcset="/images/opt/RISING_LOGO_VECTOR-120.png 120w,
+                   /images/opt/RISING_LOGO_VECTOR-220.png 220w"
+           sizes="88px" width="220" height="219"
+           alt="Rising Warrior Games">
     </div>
     <h1>@risingwarriorgames</h1>
     <nav class="social" aria-label="Social accounts">
