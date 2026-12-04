@@ -1,4 +1,4 @@
-/* Homepage newsletter signup.
+/* Newsletter signup, on the homepage and on the store page.
  *
  * The form posts to the signup API, which replies 303 back to this page with
  * ?signup=ok | invalid | closed. There is no separate thank-you page on purpose:
@@ -8,7 +8,11 @@
  * The form is the default markup, so the section is correct with no JavaScript.
  */
 (function () {
-  var form = document.getElementById('rwg-signup-website-welcome');
+  /* One form to a page, found by the prefix the newsletter app's slugs share,
+     so this file serves both the homepage and the store page without being
+     told which it is on. The rest of the section uses the same ids on both. */
+  var form = document.querySelector('form[id^="rwg-signup-"]');
+  var formKey = form ? form.id.replace(/^rwg-signup-/, '') : '';
   var wrap = document.getElementById('news-form-wrap');
   var ok = document.getElementById('news-ok');
   var invalid = document.getElementById('news-invalid');
@@ -67,8 +71,9 @@
   if (state === 'ok') {
     if (wrap) wrap.hidden = true;
     if (ok) ok.hidden = false;
-    if (typeof gtag === 'function') {
-      gtag('event', 'sign_up', { method: 'website-welcome' });
+    /* The slug names which form converted: website-welcome or store-welcome. */
+    if (formKey && typeof gtag === 'function') {
+      gtag('event', 'sign_up', { method: formKey });
     }
   } else if (state === 'invalid') {
     /* Keep the form up: they need to correct a typo, not start over. */

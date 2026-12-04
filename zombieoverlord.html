@@ -1008,6 +1008,59 @@
     </div>
   </section>
 
+  <!-- Newsletter. Instagram's bio link lands on this page with its UTM tags, and
+       until now the only signup form was on the homepage: anyone who followed a
+       link to go and sign up lost the tags on the way. This form keeps them, and
+       the newsletter app ties a signup here to this page's own visit count.
+
+       The signup API 303s back to this page with ?signup=ok | invalid | closed.
+       The form is the default markup, so the section is correct before any
+       JavaScript runs, and the states below are revealed by news.js. -->
+  <section class="news" id="news">
+    <div class="wrap">
+      <p class="eyebrow mono" style="justify-content:center">Stay in the loop</p>
+      <h2>The Horde is Growing</h2>
+      <p>Restocks, expansions and what Rising Warrior builds next, straight to your inbox.</p>
+      <div id="news-form-wrap">
+        <form id="rwg-signup-store-welcome" method="post" action="https://news.risingwarriorgames.com/api/signup/store-welcome">
+          <label class="vh" for="news-email">Your email address</label>
+          <input id="news-email" type="email" name="email" autocomplete="email"
+                 placeholder="Enter your email address" required>
+
+          <!-- Optional on the API. Kept in the payload but hidden, so this stays
+               a one field form. Swap to a visible input to collect a first name. -->
+          <input type="hidden" name="first_name" value="">
+          <input type="hidden" name="last_name" value="">
+
+          <!-- Bot trap: real people never see this, bots fill it in. -->
+          <div class="news-hp" aria-hidden="true">
+            <input type="text" name="rwg_hp" autocomplete="off" tabindex="-1">
+          </div>
+
+          <input type="hidden" name="elapsed_ms" value="">
+          <input type="hidden" name="utm_source" value="">
+          <input type="hidden" name="utm_medium" value="">
+          <input type="hidden" name="utm_campaign" value="">
+          <input type="hidden" name="utm_content" value="">
+          <input type="hidden" name="utm_term" value="">
+          <input type="hidden" name="landing_path" value="">
+
+          <button type="submit" class="btn btn--green">Join</button>
+        </form>
+        <small id="news-invalid" class="news-msg news-msg--bad" hidden>That address did not work. Check it for a typo and try again.</small>
+        <small>By signing up, you agree to receive the Rising Warrior Games newsletter: news about our games, updates, and offers by email. Unsubscribe anytime with one click. <a href="/privacy.html">Privacy policy</a>.</small>
+      </div>
+
+      <div id="news-ok" class="news-msg news-msg--good" hidden>
+        <p><b>You are on the list.</b> A welcome email is on its way. If it does not turn up, look in spam or promotions.</p>
+      </div>
+
+      <div id="news-closed" class="news-msg" hidden>
+        <p><b>Signups are paused right now.</b> Try again shortly, or email <a href="mailto:overlord@risingwarriorgames.com">overlord@risingwarriorgames.com</a>.</p>
+      </div>
+    </div>
+  </section>
+
 </main>
 
 <footer class="foot">
@@ -1038,7 +1091,7 @@
         <ul>
           <li><a href="/#studio">About us</a></li>
           <li><a href="/blog/">Blog</a></li>
-          <li><a href="/#news">Newsletter</a></li>
+          <li><a href="#news">Newsletter</a></li>
           <li><a href="mailto:overlord@risingwarriorgames.com">Contact</a></li>
           <li><a href="https://boardgamegeek.com/boardgamepublisher/62694/rising-warrior-games">BGG publisher</a></li>
         </ul>
@@ -1090,6 +1143,7 @@
 </script>
 <script src="nav.js" defer></script>
 <script src="store.js" defer></script>
+<script src="news.js" defer></script>
 <script>
 (function () {
   var q = new URLSearchParams(location.search), c = document.cookie.match(new RegExp("(?:^|; )rwg_consent=([^;]*)"));
