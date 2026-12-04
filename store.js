@@ -404,11 +404,14 @@
   /* ---------- the unavailable state ---------- */
 
   function down(message) {
+    /* The signup link stays on this page. Jumping to the homepage form drops
+       the campaign tags in the address and files the lead under /index.html,
+       which is the attribution the store page's own form exists to keep. */
     root.innerHTML =
       '<div class="ord-down">' +
       '<h3>Ordering is temporarily unavailable</h3>' +
       '<p>' + esc(message) + ' Email <a href="mailto:' + MAIL + '">' + MAIL + '</a> ' +
-      'and we will take your order by hand, or <a href="/#news">join the list</a> ' +
+      'and we will take your order by hand, or <a href="#news">join the list</a> ' +
       'and you will hear when it is back.</p>' +
       '</div>';
   }
