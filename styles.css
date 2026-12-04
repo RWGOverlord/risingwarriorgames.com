@@ -984,6 +984,10 @@ h1,h2,h3,h4{color:var(--ink); margin:0}
 .news-msg--good{padding:18px 22px; background:var(--green-tint);
   border:1px solid var(--line); border-left:3px solid var(--gold); border-radius:var(--r)}
 .news-msg--bad{display:block; margin-top:14px; color:#A3342A; font-size:13px}
+/* The author rule above outranks the browser's own [hidden]{display:none},
+   so the typo message showed under the signup form at all times, on every
+   page that has the form. Same trap as .opicks[hidden] below. */
+.news-msg--bad[hidden]{display:none}
 .news small a{color:var(--muted); text-decoration:underline; text-underline-offset:2px}
 .news small a:hover{color:var(--gold)}
 
