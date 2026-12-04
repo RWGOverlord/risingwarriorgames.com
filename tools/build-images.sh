@@ -85,6 +85,10 @@ TARGETS=(
   # playthrough poster
   "ZO_Playthrough_Poster.jpg    640 1280"
 
+  # how to play poster: the facade image on rules.html, and the same frame
+  # that is set as the video's thumbnail on YouTube.
+  "HowToPlay_Poster.jpg         640 1280"
+
   # launch video poster
   "Video_Cover.png>jpg          640 1100"
 

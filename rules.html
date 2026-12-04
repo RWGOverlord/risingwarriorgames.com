@@ -91,6 +91,22 @@
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
+  "@type": "VideoObject",
+  "name": "How to Play Zombie Overlord | Full Rules Explained",
+  "description": "A full walkthrough of Zombie Overlord: setup, the Purchase, Action, Attack, Lure and Clean Up phases, and every card type.",
+  "thumbnailUrl": "https://risingwarriorgames.com/images/opt/HowToPlay_Poster-1280.jpg",
+  "embedUrl": "https://www.youtube-nocookie.com/embed/DeewIkkNQCs",
+  "uploadDate": "2026-12-04",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Rising Warrior Games",
+    "url": "https://risingwarriorgames.com/"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
   "@type": "BreadcrumbList",
   "itemListElement": [
     {
@@ -170,6 +186,29 @@
       <div class="acts">
         <a class="btn btn--ghost-l" href="/rulebook.pdf" target="_blank" rel="noopener">Download the PDF <span class="fsize">6 MB</span></a>
         <a class="btn" href="/zombieoverlord.html">About the game</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Click-to-play facade, the same one the playthrough uses on the game
+       page: no YouTube iframe, cookie or script until somebody presses play. -->
+  <section class="rules-video" id="video">
+    <div class="wrap">
+      <div class="rules-video-in">
+        <div class="rules-video-copy">
+          <p class="eyebrow mono">Watch first</p>
+          <h2>The rules in a video</h2>
+          <p>Setup and every phase, shown rather than read, in about the time it takes to shuffle. The written rules below cover the same ground and add the full card list and the glossary.</p>
+        </div>
+        <div class="lite" id="rules-lite" data-embed="https://www.youtube-nocookie.com/embed/DeewIkkNQCs">
+          <img src="images/opt/HowToPlay_Poster-1280.jpg"
+               srcset="images/opt/HowToPlay_Poster-640.jpg 640w, images/opt/HowToPlay_Poster-1280.jpg 1280w"
+               sizes="(max-width:860px) calc(100vw - 64px), 560px"
+               alt="" width="1280" height="720" decoding="async">
+          <button class="lite-play" type="button" aria-label="Play the Zombie Overlord how to play video">
+            <span class="lite-tri" aria-hidden="true"></span>
+          </button>
+        </div>
       </div>
     </div>
   </section>
@@ -578,6 +617,25 @@
     </div>
   </div>
 </footer>
+<script>
+/* How to play facade: the YouTube iframe is created only on a user click. */
+(function () {
+  var lite = document.getElementById('rules-lite');
+  if (!lite) return;
+  var base = lite.getAttribute('data-embed');
+  lite.querySelector('.lite-play').addEventListener('click', function () {
+    var frame = document.createElement('iframe');
+    frame.src = base + '?autoplay=1';
+    frame.title = 'How to Play Zombie Overlord, Full Rules Explained';
+    frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+    frame.setAttribute('allowfullscreen', '');
+    frame.setAttribute('frameborder', '0');
+    lite.textContent = '';
+    lite.appendChild(frame);
+    frame.focus();
+  });
+})();
+</script>
 <script src="nav.js" defer></script>
 </body>
 </html>
