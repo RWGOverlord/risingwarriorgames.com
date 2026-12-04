@@ -29,7 +29,7 @@ mkdir -p "$OUT"
 TARGETS=(
   # header / footer marks
   "RWG_Name_Logo.png            180 270"
-  "RISING_LOGO_VECTOR.png       220 440"
+  "RISING_LOGO_VECTOR.png       120 220 440"
 
   # index hero + game card
   "Full_Layout_1.jpg            300 520 560 760 1000"
@@ -95,13 +95,13 @@ TARGETS=(
   # artist credit. Chino_Portrait.png is a square centre crop of Chino.png,
   # the artist's self-portrait as one of the game's zombies. Stays PNG: the
   # character sits on transparency, not a background.
-  "Chino_Portrait.png           240 420"
+  "Chino_Portrait.png           120 240 420"
 
   # og:image / twitter:image — flattened to JPEG because several social
   # scrapers composite PNG alpha onto black
   "Gold_Trim_Thematic_MockUp.png>jpg  1200"
   "Premium_Product.png>jpg            1200"
-  "Horde_Bundle.png>jpg               1200"
+  "Horde_Bundle.png>jpg               760 1200"
 )
 
 srcbytes=0

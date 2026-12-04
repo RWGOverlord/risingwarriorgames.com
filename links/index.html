@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-J8B76D89RC"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-J8B76D89RC');
+</script>
+<!-- Meta Pixel -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '2085516798873588');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=2085516798873588&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rising Warrior Games | Links</title>
+<meta name="description" content="Zombie Overlord, the next game, the free Tabletop Simulator mod and the artist behind the art. Every link from the Rising Warrior Games bio.">
+
+<!-- The bio destination, not a page anyone should find in search. Same
+     treatment as /play/: crawlable so the noindex is seen, and kept out of
+     sitemap.xml on purpose. -->
+<meta name="robots" content="noindex, follow">
+
+<link rel="icon" href="/favicon.ico?v=2" sizes="any">
+<link rel="icon" type="image/png" href="/images/RWG_Favicon.png?v=2">
+<link rel="apple-touch-icon" href="/images/RWG_AppleTouch.png?v=2">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="Rising Warrior Games">
+<meta property="og:description" content="Zombie Overlord, the next game, and the free Tabletop Simulator mod.">
+<meta property="og:image" content="https://risingwarriorgames.com/images/opt/Horde_Bundle-760.jpg">
+<meta property="og:url" content="https://risingwarriorgames.com/links/">
+
+<style>
+  /* Link in bio. One centred column of cards on brand gold, built to look
+     like the Linktree it replaces, so nobody arriving from a bio has to
+     work out what changed.
+
+     The gold is a shade darker than the brand --gold (#B0812F). White on
+     that is 3.48:1 and fails AA; this is 4.66:1, which passes for the
+     handle and every card label. */
+  :root{
+    --gold:        #8E7030;
+    --gold-deep:   #7A5F28;
+    --card:        #0F0F0D;
+    --card-hover:  #1C1B16;
+    --ink:         #FFFFFF;
+    --ink-dim:     #E7DCC4;
+    --ring:        #E0B851;
+    --shot-bg:     #FFFFFF;
+    --radius:      14px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    background:var(--gold);
+    color:var(--ink);
+    font:400 17px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,
+         "Helvetica Neue",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100%;
+  }
+  .bio{
+    max-width:420px;
+    margin:0 auto;
+    padding:28px 16px 8px;
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+  }
+
+  /* ---------- header ---------- */
+  .top{display:flex;flex-direction:column;align-items:center;gap:14px;padding:4px 0 10px}
+  .avatar{
+    width:104px;height:104px;
+    border-radius:50%;
+    background:#000;
+    display:flex;align-items:center;justify-content:center;
+    overflow:hidden;
+    flex:none;
+  }
+  .avatar img{width:88px;height:auto;display:block}
+  h1{
+    margin:0;
+    font-size:26px;
+    font-weight:700;
+    letter-spacing:-0.01em;
+    text-align:center;
+    text-wrap:balance;
+    word-break:break-word;
+  }
+  .social{display:flex;gap:10px}
+  .social a{
+    width:48px;height:48px;
+    display:flex;align-items:center;justify-content:center;
+    color:var(--ink);
+    border-radius:50%;
+    text-decoration:none;
+  }
+  .social svg{width:27px;height:27px;display:block;fill:currentColor}
+  .social a:hover{background:rgba(0,0,0,.18)}
+
+  /* ---------- cards ---------- */
+  .card{
+    display:block;
+    background:var(--card);
+    color:var(--ink);
+    border-radius:var(--radius);
+    text-decoration:none;
+    padding:10px;
+    transition:background .15s ease,transform .15s ease;
+  }
+  .card:hover{background:var(--card-hover)}
+  .card:active{transform:scale(.99)}
+  .label{
+    display:block;
+    text-align:center;
+    font-size:17px;
+    font-weight:600;
+    line-height:1.3;
+    text-wrap:balance;
+  }
+
+  /* featured: picture on white, label under it */
+  .card--featured .shot{
+    display:block;
+    width:100%;
+    height:auto;
+    border-radius:9px;
+    background:var(--shot-bg);
+  }
+  .card--featured .label{padding:14px 8px 8px}
+
+  /* row: thumb pinned left, label centred in the card */
+  .card--row{
+    display:grid;
+    grid-template-columns:56px 1fr 56px;
+    align-items:center;
+    gap:8px;
+    min-height:76px;
+  }
+  .card--row .thumb{
+    width:56px;height:56px;
+    border-radius:9px;
+    object-fit:cover;
+    display:block;
+    background:var(--shot-bg);
+  }
+
+  /* ---------- footer ---------- */
+  .foot{
+    text-align:center;
+    padding:22px 16px 34px;
+    font-size:13px;
+    color:var(--ink-dim);
+  }
+  .foot a{color:var(--ink-dim)}
+
+  a:focus-visible{outline:3px solid var(--ring);outline-offset:3px}
+
+  @media (prefers-reduced-motion:reduce){
+    .card{transition:none}
+    .card:active{transform:none}
+  }
+  @media (max-width:360px){
+    .bio{padding-left:14px;padding-right:14px}
+    .label{font-size:16px}
+  }
+</style>
+</head>
+<body>
+
+<main class="bio">
+
+  <header class="top">
+    <div class="avatar">
+      <img src="/images/opt/RISING_LOGO_VECTOR-220.png" width="220" height="219"
+           alt="Rising Warrior Games" fetchpriority="high">
+    </div>
+    <h1>@risingwarriorgames</h1>
+    <nav class="social" aria-label="Social accounts">
+      <a href="https://www.instagram.com/risingwarriorgames" target="_blank" rel="noopener"
+         data-item="instagram" aria-label="Instagram">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.2c3.2 0 3.6 0 4.9.1 1.2.1 1.8.2 2.2.4.6.2 1 .5 1.4.9.4.4.7.8.9 1.4.2.4.4 1 .4 2.2.1 1.3.1 1.7.1 4.9s0 3.6-.1 4.9c-.1 1.2-.2 1.8-.4 2.2-.2.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.2-1 .4-2.2.4-1.3.1-1.7.1-4.9.1s-3.6 0-4.9-.1c-1.2-.1-1.8-.2-2.2-.4-.6-.2-1-.5-1.4-.9-.4-.4-.7-.8-.9-1.4-.2-.4-.4-1-.4-2.2-.1-1.3-.1-1.7-.1-4.9s0-3.6.1-4.9c.1-1.2.2-1.8.4-2.2.2-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.2 1-.4 2.2-.4 1.3-.1 1.7-.1 4.9-.1m0-2.2C8.7 0 8.3 0 7 .1 5.7.1 4.9.3 4.2.6c-.8.3-1.4.7-2 1.3-.6.6-1 1.2-1.3 2-.3.7-.5 1.5-.5 2.8C0 8.3 0 8.7 0 12s0 3.7.1 5c.1 1.3.2 2.1.5 2.8.3.8.7 1.4 1.3 2 .6.6 1.2 1 2 1.3.7.3 1.5.5 2.8.5 1.3.1 1.7.1 5 .1s3.7 0 5-.1c1.3-.1 2.1-.2 2.8-.5.8-.3 1.4-.7 2-1.3.6-.6 1-1.2 1.3-2 .3-.7.5-1.5.5-2.8.1-1.3.1-1.7.1-5s0-3.7-.1-5c-.1-1.3-.2-2.1-.5-2.8-.3-.8-.7-1.4-1.3-2-.6-.6-1.2-1-2-1.3-.7-.3-1.5-.5-2.8-.5C15.7 0 15.3 0 12 0z"/><path d="M12 5.8a6.2 6.2 0 1 0 0 12.4A6.2 6.2 0 0 0 12 5.8zm0 10.2a4 4 0 1 1 0-8 4 4 0 0 1 0 8z"/><circle cx="18.4" cy="5.6" r="1.4"/></svg>
+      </a>
+      <a href="https://www.tiktok.com/@risingwarriorgames" target="_blank" rel="noopener"
+         data-item="tiktok" aria-label="TikTok">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16.6 5.8a4.8 4.8 0 0 1-1-2.8h-3.1v12.1a2.7 2.7 0 0 1-2.7 2.6 2.7 2.7 0 1 1 .8-5.2V9.3a5.8 5.8 0 1 0 5 5.7V9.1a7.9 7.9 0 0 0 4.6 1.5V7.5a4.8 4.8 0 0 1-3.6-1.7z"/></svg>
+      </a>
+    </nav>
+  </header>
+
+  <!-- The hrefs are real in the markup, so every link still works with
+       JavaScript off or blocked. The script below only decorates them with
+       the campaign tags and reports the click. -->
+
+  <a class="card card--featured" href="/zombieoverlord.html#preorder"
+     data-item="buy_zo1" data-utm>
+    <img class="shot" src="/images/opt/Horde_Bundle-760.jpg" width="760" height="523"
+         alt="The Zombie Overlord box beside four character cards: Cupid, Lincoln, Pumpkin Head and Washington"
+         fetchpriority="high">
+    <span class="label">Get Zombie Overlord: Ships Now</span>
+  </a>
+
+  <a class="card card--row" href="/zo2/" data-item="follow_zo2" data-utm>
+    <img class="thumb" src="/images/opt/RISING_LOGO_VECTOR-120.png" width="120" height="119"
+         alt="" loading="lazy">
+    <span class="label">Follow the Next Game: Cursed Awakened</span>
+  </a>
+
+  <a class="card card--row" href="/play/" data-item="tts_free" data-utm>
+    <img class="thumb" src="/images/tts/table-180.jpg" width="180" height="116"
+         alt="" loading="lazy">
+    <span class="label">Try It Free on Tabletop Simulator</span>
+  </a>
+
+  <a class="card card--row" href="https://www.behance.net/chinothemfgoat"
+     target="_blank" rel="noopener" data-item="artist">
+    <img class="thumb" src="/images/opt/Chino_Portrait-120.png" width="120" height="120"
+         alt="" loading="lazy">
+    <span class="label">Meet the Artist</span>
+  </a>
+
+</main>
+
+<footer class="foot">
+  Rising Warrior Games &middot; Chattanooga, Tennessee &middot;
+  <a href="/privacy.html">Privacy</a>
+</footer>
+
+<script>
+/* Bio link tracking.
+ *
+ * TikTok's in-app browser usually drops the referrer, so the platform cannot
+ * be worked out after the fact. Each bio carries its own ?src, and that is
+ * the source of truth: ig and tt map to the utm_source values the rest of
+ * the funnel already uses. Anything else, including a bare /links/ with no
+ * parameter, counts as bio_direct rather than guessing.
+ *
+ * The value is kept in sessionStorage so it survives a move within the site
+ * and a return with the back button. Every read and write is wrapped: an
+ * in-app browser in private mode throws on both.
+ */
+(function () {
+  'use strict';
+
+  var SOURCES = { ig: 'instagram', tt: 'tiktok' };
+  var STORE_KEY = 'rwg_bio_src';
+
+  function readSrc() {
+    var raw = '';
+    try { raw = new URLSearchParams(location.search).get('src') || ''; } catch (e) { raw = ''; }
+
+    /* Only a platform we know is worth remembering. A src we cannot map is
+       somebody else's parameter or a typo, and it must not overwrite a good
+       one already held from earlier in the session. */
+    if (SOURCES[raw]) {
+      try { sessionStorage.setItem(STORE_KEY, raw); } catch (e) {}
+      return raw;
+    }
+    try { return sessionStorage.getItem(STORE_KEY) || ''; } catch (e) { return ''; }
+  }
+
+  var source = SOURCES[readSrc()] || 'bio_direct';
+
+  /* URL rather than string surgery, so a link that already carries a hash
+     keeps it after the query rather than before it. */
+  function tag(href, content) {
+    var u;
+    try { u = new URL(href, location.href); } catch (e) { return href; }
+    u.searchParams.set('utm_source', source);
+    u.searchParams.set('utm_medium', 'bio');
+    u.searchParams.set('utm_campaign', 'rwg_bio');
+    u.searchParams.set('utm_content', content);
+    return u.href;
+  }
+
+  var links = document.querySelectorAll('a[data-item]');
+
+  Array.prototype.forEach.call(links, function (a) {
+    var item = a.getAttribute('data-item');
+
+    if (a.hasAttribute('data-utm')) a.href = tag(a.href, item);
+
+    /* The click is reported, then the browser navigates as it normally
+       would. beacon is what keeps the hit alive across the navigation, so
+       nothing here blocks or delays the link. */
+    a.addEventListener('click', function () {
+      if (typeof gtag === 'function') {
+        gtag('event', 'select_content', {
+          content_type: 'bio_link',
+          item_id: item,
+          source: source,
+          transport_type: 'beacon'
+        });
+      }
+      if (typeof fbq === 'function') {
+        fbq('track', 'ViewContent', { content_name: item });
+      }
+    });
+  });
+})();
+</script>
+
+</body>
+</html>
