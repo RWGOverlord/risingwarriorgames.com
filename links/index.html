@@ -171,6 +171,14 @@ src="https://www.facebook.com/tr?id=2085516798873588&ev=PageView&noscript=1"
     display:block;
     background:var(--shot-bg);
   }
+  /* The box render is trimmed to its own edges and sits on transparency, so
+     cover would crop the lid and the bottom strip off a shot whose whole job
+     is to be recognised as a box. Contain fits it whole, and the padding
+     keeps it off the rounded corner. */
+  .card--row .thumb--contain{
+    object-fit:contain;
+    padding:2px;
+  }
 
   /* ---------- footer ---------- */
   .foot{
@@ -235,8 +243,8 @@ src="https://www.facebook.com/tr?id=2085516798873588&ev=PageView&noscript=1"
   </a>
 
   <a class="card card--row" href="/zo2/" data-item="follow_zo2" data-utm>
-    <img class="thumb" src="/images/opt/RISING_LOGO_VECTOR-120.png" width="120" height="119"
-         alt="" loading="lazy">
+    <img class="thumb thumb--contain" src="/images/opt/ZO2_Box_Mock-120.png"
+         width="120" height="127" alt="" loading="lazy">
     <span class="label">Follow the Next Game: Cursed Awakened</span>
   </a>
 

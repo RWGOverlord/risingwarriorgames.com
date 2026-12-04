@@ -97,6 +97,12 @@ TARGETS=(
   # character sits on transparency, not a background.
   "Chino_Portrait.png           120 240 420"
 
+  # /links/ row thumbnail for the sequel. ZO2_Box_Mock.png is the box render
+  # trimmed to its own edges, so it sits on transparency with no surround of
+  # its own. The thumb renders it at 56px under object-fit:contain, which is
+  # why 120 is enough and why it stays PNG.
+  "ZO2_Box_Mock.png             120"
+
   # og:image / twitter:image — flattened to JPEG because several social
   # scrapers composite PNG alpha onto black
   "Gold_Trim_Thematic_MockUp.png>jpg  1200"
