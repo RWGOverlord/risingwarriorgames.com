@@ -101,11 +101,30 @@ TARGETS=(
   # character sits on transparency, not a background.
   "Chino_Portrait.png           120 240 420"
 
-  # /links/ row thumbnail for the sequel. ZO2_Box_Mock.png is the box render
-  # trimmed to its own edges, so it sits on transparency with no surround of
-  # its own. The thumb renders it at 56px under object-fit:contain, which is
-  # why 120 is enough and why it stays PNG.
+  # Cursed Awakened (/zo2/). ZO2_Box_Mock.png is the box render trimmed to
+  # its own edges, so it sits on transparency with no surround of its own.
+  # The /links/ row thumb renders it at 56px under object-fit:contain, which
+  # is why 120 is enough and why this one stays PNG.
   "ZO2_Box_Mock.png             120"
+
+  # The rest of /zo2/ comes from tools/prepare-zo2-art.py, which composites
+  # each piece onto the background colour of the panel it sits on and writes
+  # a JPEG master. They are JPEG rather than PNG on purpose: these are
+  # painted character art at 300 to 880px, where PNG ran 2.4 MB for the set
+  # at 2x against a 1.5 MB budget for the page. Read that script before
+  # changing a width or a background here.
+  "ZO2_Box_Hero.jpg             440 880"
+  "ZO2_Title.jpg                320 640"
+  "ZO2_Pylon.jpg                200 400"
+  "ZO2_Priest.jpg               300 600"
+  "ZO2_Ferryman.jpg             300 600"
+  # The two playable Overlords, 2-up on the charcoal band and stacked on a
+  # phone. Both are built onto that band's colour and faded into it at the
+  # edges, so they must not be served on any other background.
+  "ZO2_Lord_A.jpg               480 880"
+  "ZO2_Lord_B.jpg               480 880"
+  # Social card only, never placed in the page.
+  "ZO2_Box_Cover.jpg            1200"
 
   # og:image / twitter:image — flattened to JPEG because several social
   # scrapers composite PNG alpha onto black

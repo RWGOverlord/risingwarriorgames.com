@@ -885,10 +885,13 @@ h1,h2,h3,h4{color:var(--ink); margin:0}
   border-radius:var(--r); transition:border-color .16s}
 .lp-form input[type="email"]:focus{outline:none; border-color:var(--gold)}
 .lp-form input[type="email"]:focus-visible{outline:2px solid var(--gold); outline-offset:2px}
-.lp-form .btn{flex:0 0 auto; padding:16px 26px; cursor:pointer; border:1px solid var(--gold)}
+/* min-height so the full-width phone case clears the 48px tap target an
+   ad landing page is held to. The padding alone gave 46px there; at every
+   wider size the button is already 53px and this changes nothing. */
+.lp-form .btn{flex:0 0 auto; min-height:48px; padding:16px 26px; cursor:pointer; border:1px solid var(--gold)}
 .lp-hp{position:absolute; left:-10000px; width:1px; height:1px; overflow:hidden}
-.lp-consent{margin:12px 0 0; font-size:12.5px; line-height:1.5; color:var(--muted); max-width:52ch}
-.lp-consent a{color:var(--muted); text-decoration:underline; text-underline-offset:2px}
+.lp-consent{margin:12px 0 0; font-size:12.5px; line-height:1.5; color:var(--muted-ink); max-width:52ch}
+.lp-consent a{color:var(--muted-ink); text-decoration:underline; text-underline-offset:2px}
 .lp-consent a:hover{color:var(--gold)}
 
 /* The cost of entry, said plainly instead of discovered later. */
@@ -938,7 +941,10 @@ h1,h2,h3,h4{color:var(--ink); margin:0}
 .lp-cta{background:var(--green); color:#C6D2C7; padding:56px 0; text-align:center}
 .lp-cta h2{font:600 clamp(23px,3vw,31px)/1.18 'Cinzel',Georgia,serif; color:#fff; margin:0 0 12px}
 .lp-cta p{margin:0 0 22px; font-size:16px}
-.lp-cta .btn{padding:16px 30px}
+/* 17px rather than 16: 17 + 12px label + 17 + 2px border is 48, the tap
+   target an ad landing page is held to. At 16 it came out at 46, the
+   same two pixels short the form button was. Lifts /play/ as well. */
+.lp-cta .btn{padding:17px 30px}
 .lp-cta-note{margin:18px 0 0 !important; font-size:12.5px; color:#8D9C8F}
 
 /* ---- footer: privacy link stays, ad platforms require it ---- */
@@ -977,7 +983,11 @@ h1,h2,h3,h4{color:var(--ink); margin:0}
 .lp-thanks h1{font:700 clamp(30px,4.2vw,44px)/1.1 'Cinzel',Georgia,serif; color:var(--ink); margin:0 0 14px}
 .lp-thanks h2{margin-top:34px}
 .lp-thanks .lp-req{margin:0 0 10px}
-.lp-note{margin:22px 0 0; font-size:13.5px; color:var(--muted)}
+/* !important for the same reason .lp-cta-note above has it: .lp-sec p is
+   one specificity point heavier and was flattening the top margin to
+   zero, which ran this paragraph straight into the numbered list above
+   it on both thank-you pages. */
+.lp-note{margin:22px 0 0 !important; font-size:13.5px; color:var(--muted)}
 
 /* Language switcher on the rules pages. */
 .lang-switch{display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin:0 0 26px}
@@ -1011,12 +1021,6 @@ h1,h2,h3,h4{color:var(--ink); margin:0}
   border:2px solid currentColor; border-right-color:transparent;
   animation:btn-spin .7s linear infinite}
 @keyframes btn-spin{to{transform:rotate(360deg)}}
-
-/* /zo2/ QR destination page. */
-.zo2{padding-top:60px; text-align:center}
-.zo2 h1{font:700 clamp(30px,4.4vw,46px)/1.1 'Cinzel',Georgia,serif; color:var(--ink); margin:0 0 16px}
-.zo2 .lp-lede{margin-left:auto; margin-right:auto}
-.zo2 .acts{justify-content:center; margin-top:26px}
 
 /* ============================================================
    ORDER PANEL — #preorder on zombieoverlord.html, built by store.js
@@ -1433,3 +1437,152 @@ h1,h2,h3,h4{color:var(--ink); margin:0}
 /* Two add-ons since the Life Point Trackers left the store (2026-11-26). */
 .addon-grid--2{grid-template-columns:repeat(2,1fr)}
 @media (max-width:920px){ .addon-grid--2{grid-template-columns:1fr} }
+
+/* ============================================================
+   CURSED AWAKENED PRELAUNCH (/zo2/ and /zo2/thanks/)
+   Rides on the .lp kit above. Only the pieces that kit has no
+   shape for live here. All art on these two pages is flattened
+   JPEG rather than transparent PNG; see tools/prepare-zo2-art.py
+   for why, and for the background colours it is composited onto.
+   Those colours are --white and --paper. Changing either of
+   those variables means re-running that script.
+   ============================================================ */
+
+/* The title lock-up, in place of an eyebrow. Capped by width rather than
+   height so it never outgrows the headline under it. */
+.zo2-logo{display:block; width:100%; max-width:320px; height:auto; margin:0 0 18px}
+
+/* The hero box render. No border and no radius, unlike .lp-shot: the render
+   has its own edges and its own shadow, and a hairline around a product shot
+   reads as a mistake. */
+.zo2-box{display:block; width:100%; height:auto; max-width:440px; margin:0 auto}
+
+/* The pylon, beside the three steps. The .lp-solo-grid column is 320px and
+   the art is 200px, so it is centred in the column rather than stretched:
+   this one is 3431x8001 and would be absurdly tall at full column width. */
+.zo2-aside{margin:0}
+.zo2-aside img{display:block; width:100%; max-width:200px; height:auto; margin:0 auto}
+
+/* The closing paragraph under the numbered steps needs air off the list. */
+.zo2-after{margin-top:22px !important}
+
+/* Two survivors side by side, bottom aligned so they stand on one line
+   despite being different heights. */
+.zo2-pair{display:grid; grid-template-columns:1fr 1fr; gap:16px;
+  align-items:end; margin:26px 0 0}
+.zo2-pair img{width:100%; height:auto; display:block}
+.zo2-pair figcaption{grid-column:1 / -1; margin-top:4px; font-size:12.5px;
+  color:var(--muted-ink); text-align:center}
+
+/* The follow button on the thank-you page is the one thing on it, so it gets
+   the room a primary action deserves. */
+.zo2-follow{margin:22px 0 0}
+.zo2-follow .btn{padding:16px 30px}
+
+/* Two survivors in a 720px column would run 350px each, which is larger than
+   either of them needs to be and leaves the section mostly air. These two are
+   the Minions, not the headline act: the Overlords above them get the room. */
+.zo2-pair{max-width:400px; margin-left:auto; margin-right:auto}
+
+@media (max-width:880px){
+  /* The hero art is moved above the copy by .lp-hero-art{order:-1}. Keep the
+     box from filling a phone screen on its own and pushing the form under
+     the fold, which is the one thing this page cannot afford. */
+  .zo2-box{max-width:300px}
+  .zo2-logo{max-width:280px}
+}
+@media (max-width:560px){
+  /* On a phone the box render arrives first and already carries the title
+     lock-up at a readable size, so the separate logo above the headline is
+     the same words twice and costs about 175px of the first screen. The
+     email field has to be reachable without scrolling; that wins. The logo
+     is still in the markup and still read by anything that ignores CSS. */
+  .zo2-logo{display:none}
+  /* The lede is four lines on a phone, so the box gives up the height to keep
+     the email field on the first screen. */
+  .zo2-box{max-width:180px}
+  .zo2-pair{gap:12px}
+}
+
+
+/* ------------------------------------------------------------
+   /zo2/ only: Cursed Awakened's charcoal.
+
+   #333338 is not a colour anybody chose. It is measured from the
+   backdrop one of the Overlord sources arrived already painted on,
+   and it is the value the art prep step (see tools/README.md)
+   composites the other Overlord onto and fades both edges into.
+   The two must stay identical or a rectangle appears around each
+   character.
+
+   It is used for the three dark bands on this page instead of
+   --green, which gives the sequel its own identity without
+   restyling a single rule that another page reads.
+   ------------------------------------------------------------ */
+.zo2-dark{background:#333338; color:#CFC9BC}
+.zo2-dark h2{color:#F3EEE3}
+.zo2-dark b{color:#F3EEE3}
+.zo2-dark .eyebrow{color:var(--gold-lift)}
+.zo2-dark .eyebrow::before{background:var(--gold-lift)}
+.zo2-dark .lp-cta-note{color:#A8A299}
+
+/* "Coming to Kickstarter", between the lede and the form. */
+/* Pulled up into the lede's bottom margin rather than stacked under it: on a
+   phone every 20px here is 20px further from the email field. */
+.zo2-coming{margin:-8px 0 18px !important; font:500 12px/1 'IBM Plex Mono',monospace;
+  letter-spacing:.18em; text-transform:uppercase; color:var(--gold-ink)}
+
+/* The Overlord band. Centred, because unlike every other section on the page
+   this one is a reveal rather than an explanation. */
+.zo2-lords{padding:54px 0 46px}
+.zo2-lords-head{max-width:640px; margin:0 auto 30px; text-align:center}
+.zo2-lords-head .eyebrow{justify-content:center}
+.zo2-lords-head p:not(.eyebrow){margin:0}
+
+/* The gap is small on purpose. Both pictures fade into this exact background
+   at their edges, so a tight pair reads as one scene with two figures in it
+   rather than as two images sitting next to each other. */
+.zo2-lords-pair{display:grid; grid-template-columns:1fr 1fr; gap:10px;
+  align-items:end; max-width:940px; margin:0 auto}
+/* One width for both. tools/prepare-zo2-art.py crops each Overlord so the
+   figure is the same height relative to the image width, so equal widths here
+   put the two characters at the same scale however differently the artist
+   framed them. */
+.zo2-lords-pair img{display:block; width:100%; height:auto; max-width:460px; margin:0 auto}
+
+.zo2-lords-foot{max-width:600px; margin:26px auto 0 !important; text-align:center}
+
+/* The second ask in the closing block, ruled off from the first so it reads
+   as an alternative rather than as two buttons of equal weight. */
+.zo2-alt{max-width:46ch; margin:34px auto 0; padding-top:26px;
+  border-top:1px solid rgba(255,255,255,.14)}
+.zo2-alt p{margin:0 0 16px; font-size:14.5px; color:#A8A299}
+/* Same 48px tap target as every other button on this page. */
+.zo2-alt .btn{padding-top:17px; padding-bottom:17px}
+
+/* /zo2/thanks/: the button inside a state block, and the outlined pair
+   under the first game. .lp-sec p would otherwise flatten the space
+   above them the same way it did to .lp-note. */
+.zo2-page .zo2-act{margin:24px 0 0 !important}
+.zo2-page .zo2-act .btn{padding-top:17px; padding-bottom:17px}
+.zo2-page .acts{margin-top:22px}
+.zo2-page .acts .btn{padding-top:17px; padding-bottom:17px}
+/* The stock .btn--ghost border is --line, which is a hairline colour, not a
+   control colour: 1.18:1 on this tint band, so the button read as floating
+   text. Gold border is 3.24:1, over the 3:1 a control boundary needs, and
+   --gold-ink is 4.94:1 for the label. Scoped to .zo2-page so the ghost
+   buttons on /play/ and elsewhere are untouched. */
+.zo2-page .acts .btn--ghost{border-color:var(--gold); color:var(--gold-ink)}
+.zo2-page .acts .btn--ghost:hover{border-color:var(--gold-ink); color:var(--ink)}
+
+/* The kit's ghost border is .28 alpha, which lands at 2.35:1 on this
+   charcoal. .42 puts it at 3.2:1, the ratio a control's own boundary is
+   held to. On --green, where the rule was written, it already passed. */
+.zo2-dark .btn--ghost-l{border-color:rgba(255,255,255,.42)}
+
+
+@media (max-width:760px){
+  .zo2-lords{padding:44px 0 38px}
+  .zo2-lords-pair{grid-template-columns:1fr; gap:0; max-width:420px}
+  .zo2-lords-pair img{max-width:100%}
+}
