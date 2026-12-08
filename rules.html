@@ -635,6 +635,25 @@
     frame.focus();
   });
 })();
+
+/* Arriving on #video from the links page. The stylesheet puts
+   scroll-behavior:smooth on html, and Chrome abandons the smooth jump a
+   fragment asks for at load time, so the visitor lands at the top of the
+   page instead of on the video. Turning smooth off for the length of this
+   one call is what makes the jump land; the behavior option cannot do it,
+   since 'auto' means defer to the stylesheet. The inline style comes
+   straight back off, so every in-page link still scrolls smoothly.
+   Nothing above the video section loads at an unknown height, so the
+   position is already final by the time this runs at the end of the body. */
+(function () {
+  if (location.hash !== '#video') return;
+  var target = document.getElementById('video');
+  if (!target) return;
+  var root = document.documentElement;
+  root.style.scrollBehavior = 'auto';
+  target.scrollIntoView();
+  root.style.scrollBehavior = '';
+})();
 </script>
 <script src="nav.js" defer></script>
 </body>

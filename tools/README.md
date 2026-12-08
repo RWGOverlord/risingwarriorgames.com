@@ -62,6 +62,13 @@ figures on `rules.html`. Regenerate with `tools/renderpdf.swift`, then downsize:
       done
     done
 
+`images/rules/p03-120.jpg` is the same Set Up page at the 56 px size the
+`/links/` row thumbnail uses. It is not in `images/opt/`, so clearing that
+folder does not take it with it. Rebuild it from the 1200 px render:
+
+    sips --resampleWidth 120 -s format jpeg -s formatOptions 80 \
+      images/rules/p03-1200.jpg --out images/rules/p03-120.jpg
+
 `tools/ocr.swift` OCRs those renders via the macOS Vision framework — that is how
 the text on `rules.html` was recovered, since the master carries no text layer.
 
