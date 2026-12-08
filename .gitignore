@@ -1,3 +1,9 @@
 # macOS
 .DS_Store
 **/.DS_Store
+
+# The Cursed Awakened art prep step reads unreleased sources from outside the
+# repo and refers to them by name. It lives next to the repo instead. See
+# tools/README.md.
+prepare-zo2-art.py
+tools/prepare-zo2-art.py

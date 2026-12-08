@@ -9,35 +9,54 @@
   gtag('js', new Date());
   gtag('config', 'G-J8B76D89RC');
 </script>
+<!-- Meta Pixel -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '2085516798873588');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=2085516798873588&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Zombie Overlord: Cursed Awakened on Kickstarter</title>
-<meta name="description" content="The next game from Rising Warrior Games, the Chattanooga studio behind Zombie Overlord.">
+<title>Zombie Overlord: Cursed Awakened</title>
+<meta name="description" content="Corrupt the living and command your undead army in Zombie Overlord: Cursed Awakened, a standalone competitive deck-building game coming to Kickstarter.">
 
-<!-- QR destination, not a search result. Kept out of the index and out of
-     sitemap.xml, same as the other utility pages. -->
-<meta name="robots" content="noindex, follow">
-
-<!-- Fallback for no JavaScript. The script at the bottom normally gets there
-     first and adds the scan source; this is the backstop. Keep the URL here
-     and the DESTINATION constant below in step. -->
-<meta http-equiv="refresh" content="3;url=https://www.kickstarter.com/projects/risingwarriorgames/zombie-overlord-cursed-awakened?utm_source=qr&amp;utm_medium=print&amp;utm_campaign=zo2">
+<!-- Indexed, unlike /play/ and /links/. Those two exist to catch traffic that
+     was already sent somewhere; this one is the prelaunch page, and organic
+     search is its only traffic source until ads start. It is in sitemap.xml. -->
+<link rel="canonical" href="https://risingwarriorgames.com/zo2/">
 
 <link rel="icon" href="/favicon.ico?v=2" sizes="any">
 <link rel="icon" type="image/png" href="/images/RWG_Favicon.png?v=2">
 <link rel="apple-touch-icon" href="/images/RWG_AppleTouch.png?v=2">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Rising Warrior Games">
-<meta property="og:title" content="Zombie Overlord: Cursed Awakened on Kickstarter">
-<meta property="og:description" content="The next game from Rising Warrior Games, the Chattanooga studio behind Zombie Overlord.">
+<meta property="og:title" content="Zombie Overlord: Cursed Awakened">
+<meta property="og:description" content="Corrupt the living and command your undead army in Zombie Overlord: Cursed Awakened, a standalone competitive deck-building game coming to Kickstarter.">
 <meta property="og:url" content="https://risingwarriorgames.com/zo2/">
-<meta property="og:image" content="https://risingwarriorgames.com/images/opt/RISING_LOGO_VECTOR-440.png">
+<meta property="og:image" content="https://risingwarriorgames.com/images/opt/ZO2_Box_Cover-1200.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css">
 </head>
-<body class="lp">
+<body class="lp zo2-page">
+
+<!-- No navigation anywhere on this page, and no outbound link except the
+     privacy policy in the footer. One page, one thing to do. The links to
+     the first game live on /zo2/thanks/, where the signup has already
+     happened and they are no longer competing with it. -->
 
 <header class="lp-top">
   <img src="/images/opt/RWG_Name_Logo-180.png"
@@ -46,87 +65,323 @@
 </header>
 
 <main>
-  <section class="lp-sec zo2">
-    <div class="lp-wrap lp-narrow">
 
-      <!-- Shown while there is nowhere to forward to. -->
-      <div id="zo2-holding">
-        <p class="eyebrow mono">Coming next</p>
-        <h1>Something new is coming</h1>
-        <p class="lp-lede">We are building the next game at Rising Warrior Games. It is not announced yet, but this page is where it lands first.</p>
-        <p>Join the list and you will hear about it before anyone scanning this code later does.</p>
-        <div class="acts">
-          <a class="btn" href="/#news">Get told first</a>
-          <a class="btn btn--ghost" href="/zombieoverlord.html">Meanwhile, Zombie Overlord</a>
+  <section class="lp-hero">
+    <div class="lp-wrap">
+      <div class="lp-hero-grid">
+        <div class="lp-hero-copy">
+
+          <!-- Below 560px this is display:none, because the box render above it
+               already carries the same lock-up and the two of them together
+               push the email field off the first screen. Chrome fetches a
+               lazy image that is display:none anyway, so the phone branch of
+               sizes is deliberately tiny: it makes the browser pick the 320
+               candidate for an image it will not paint, rather than the 640. -->
+          <img class="zo2-logo" src="/images/opt/ZO2_Title-320.jpg"
+               srcset="/images/opt/ZO2_Title-320.jpg 320w, /images/opt/ZO2_Title-640.jpg 640w"
+               sizes="(max-width:560px) 20px, 320px"
+               width="640" height="459" loading="lazy" decoding="async"
+               alt="Zombie Overlord: Cursed Awakened">
+
+          <h1>Don't kill the survivors. Corrupt them.</h1>
+
+          <p class="lp-lede">Become a risen legend of the occult in a standalone competitive tabletop deck-building game. Build Pylons, corrupt the living, and turn their cards into Minions for your undead army.</p>
+
+          <p class="zo2-coming">Coming to Kickstarter.</p>
+
+          <!-- Signup form. The endpoint is also set in the script at the
+               bottom of this file, which is the one place to change it. -->
+          <form id="rwg-signup-zo2-landing" method="post" action="https://news.risingwarriorgames.com/api/signup/zo2-landing" class="lp-form">
+            <label class="vh" for="lp-email">Your email address</label>
+            <div class="lp-form-row">
+              <input id="lp-email" type="email" name="email" autocomplete="email"
+                     inputmode="email" placeholder="you@example.com" required>
+              <button type="submit" class="btn">Get Launch Updates</button>
+            </div>
+
+            <!-- The API takes these as optional. Kept in the payload but hidden,
+                 so the form is a single field: every extra box costs signups. -->
+            <input type="hidden" name="first_name" value="">
+            <input type="hidden" name="last_name" value="">
+
+            <!-- Bot trap: real people never see this, bots fill it in. -->
+            <div class="lp-hp" aria-hidden="true">
+              <input type="text" name="rwg_hp" autocomplete="off" tabindex="-1">
+            </div>
+
+            <input type="hidden" name="elapsed_ms" value="">
+            <input type="hidden" name="utm_source" value="">
+            <input type="hidden" name="utm_medium" value="">
+            <input type="hidden" name="utm_campaign" value="">
+            <input type="hidden" name="utm_content" value="">
+            <input type="hidden" name="utm_term" value="">
+            <input type="hidden" name="landing_path" value="">
+
+            <!-- This wording is not free text. The signup API stores it against
+                 the subscriber as the consent record, read from the form's own
+                 consent_wording column, so the page has to show the same words
+                 the admin holds. "anytime" is the admin's spelling. If the
+                 wording changes there, change it here to match. -->
+            <p class="lp-consent">
+              Send me news about Zombie Overlord: Cursed Awakened and other
+              Rising Warrior Games releases. Unsubscribe anytime.
+              <a href="/privacy.html" target="_blank" rel="noopener">Privacy policy</a>.
+            </p>
+          </form>
+
+          <p class="lp-req">
+            <b>Witness the awakening.</b> Get character reveals, gameplay
+            previews, and an email when the campaign launches. Launch date to
+            be announced.
+          </p>
+        </div>
+
+        <div class="lp-hero-art">
+          <img class="zo2-box" src="/images/opt/ZO2_Box_Hero-440.jpg"
+               srcset="/images/opt/ZO2_Box_Hero-440.jpg 440w, /images/opt/ZO2_Box_Hero-880.jpg 880w"
+               sizes="(max-width:880px) calc(100vw - 48px), 440px"
+               width="880" height="936" fetchpriority="high" decoding="async"
+               alt="The Zombie Overlord: Cursed Awakened box, showing five robed and cursed figures lit by green magic">
         </div>
       </div>
-
-      <!-- Shown once DESTINATION below is set, while the forward happens. -->
-      <div id="zo2-forward" hidden>
-        <p class="eyebrow mono">One moment</p>
-        <h1>Taking you to Kickstarter</h1>
-        <p class="lp-lede">If nothing happens in a few seconds, use the link below.</p>
-        <p class="acts"><a class="btn" id="zo2-manual" href="https://www.kickstarter.com/projects/risingwarriorgames/zombie-overlord-cursed-awakened">Continue to Kickstarter</a></p>
-      </div>
-
     </div>
   </section>
+
+  <!-- The three dark bands on this page are charcoal rather than the site's
+       --green, so Cursed Awakened reads as its own thing without restyling
+       anything outside /zo2/. The value is the artist's own backdrop colour;
+       see tools/prepare-zo2-art.py. -->
+  <section class="lp-proof zo2-dark">
+    <div class="lp-wrap">
+      <p>From the creators of <b>Zombie Overlord</b>, funded on Kickstarter in 13 hours.</p>
+    </div>
+  </section>
+
+  <section class="lp-sec lp-sec--tint">
+    <div class="lp-wrap">
+      <div class="lp-solo-grid">
+        <div>
+          <p class="eyebrow mono">How it works</p>
+          <h2>Corrupt the living. Build your army.</h2>
+          <ol class="lp-steps">
+            <li><b>Build your power.</b> Establish Pylons to build up corruption magic.</li>
+            <li><b>Claim their minds.</b> Use that magic to turn Survivors into your Minions.</li>
+            <li><b>Flip their cards.</b> Add them to your growing deck and unleash your army against rival Overlords.</li>
+          </ol>
+          <p class="zo2-after">The human-to-Minion transformation returns with a new source of power. <b>Cursed Awakened is a standalone game.</b> No previous game required.</p>
+        </div>
+
+        <figure class="zo2-aside">
+          <img src="/images/opt/ZO2_Pylon-200.jpg"
+               srcset="/images/opt/ZO2_Pylon-200.jpg 200w, /images/opt/ZO2_Pylon-400.jpg 400w"
+               sizes="200px" width="400" height="930" loading="lazy" decoding="async"
+               alt="A tall, cracked black pylon split into floating segments, lit from inside by blue energy">
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- The Overlords. Two of them only: the rest are reveals, and nothing here
+       names anybody or describes an ability. Both pictures are built onto this
+       band's exact colour and faded into it at the edges, so they read as one
+       continuous scene rather than two pasted-on squares. -->
+  <section class="lp-sec zo2-dark zo2-lords">
+    <div class="lp-wrap">
+      <div class="zo2-lords-head">
+        <p class="eyebrow mono">The Overlords you play</p>
+        <h2>Their legends survived. Now they've returned.</h2>
+        <p>Become a figure from history or legend whose story is steeped in magic, witchcraft, or the occult. Risen to claim the throne of Overlord, each brings distinct abilities and a powerful awakened form.</p>
+      </div>
+
+      <div class="zo2-lords-pair">
+        <img src="/images/opt/ZO2_Lord_A-480.jpg"
+             srcset="/images/opt/ZO2_Lord_A-480.jpg 480w, /images/opt/ZO2_Lord_A-880.jpg 880w"
+             sizes="(max-width:760px) calc(100vw - 40px), 460px"
+             width="880" height="1113" loading="lazy" decoding="async"
+             alt="A bearded northern sorcerer in a blue robe and red cloak, one hand raised, a carved staff in the other, with a glowing spectral wolf at his side">
+        <img src="/images/opt/ZO2_Lord_B-480.jpg"
+             srcset="/images/opt/ZO2_Lord_B-480.jpg 480w, /images/opt/ZO2_Lord_B-880.jpg 880w"
+             sizes="(max-width:760px) calc(100vw - 40px), 460px"
+             width="880" height="1098" loading="lazy" decoding="async"
+             alt="A long-haired figure in fringed buckskin holding a feathered staff, a golden spirit horse rearing in the air behind him">
+      </div>
+
+      <p class="zo2-lords-foot">Greater power comes with greater risk. Decide when to awaken yours.</p>
+    </div>
+  </section>
+
+  <section class="lp-sec">
+    <div class="lp-wrap lp-narrow">
+      <p class="eyebrow mono">Your future Minions</p>
+      <h2>They came to survive. You have other plans.</h2>
+      <p>The living are the source of your growing army. Corrupt their minds, flip their cards, and put your new Minions to work against anyone who would claim your throne.</p>
+
+      <figure class="zo2-pair">
+        <img src="/images/opt/ZO2_Priest-300.jpg"
+             srcset="/images/opt/ZO2_Priest-300.jpg 300w, /images/opt/ZO2_Priest-600.jpg 600w"
+             sizes="(max-width:560px) calc(50vw - 28px), 200px"
+             width="600" height="834" loading="lazy" decoding="async"
+             alt="A grim priest in a dark cassock, levelling a crossbow">
+        <img src="/images/opt/ZO2_Ferryman-300.jpg"
+             srcset="/images/opt/ZO2_Ferryman-300.jpg 300w, /images/opt/ZO2_Ferryman-600.jpg 600w"
+             sizes="(max-width:560px) calc(50vw - 28px), 200px"
+             width="600" height="1040" loading="lazy" decoding="async"
+             alt="A hooded ferryman carrying a lantern, his eyes burning blue through a scarf">
+        <figcaption>Survivors. For now.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="lp-cta zo2-dark">
+    <div class="lp-wrap lp-narrow">
+      <h2>The next Overlord could be you.</h2>
+      <p>Meet the cursed, get a first look at the game, and find out when Zombie Overlord: Cursed Awakened launches on Kickstarter.</p>
+      <a class="btn" href="#lp-email">Get Launch Updates</a>
+      <p class="lp-cta-note">Character reveals. Gameplay previews. Launch news.</p>
+
+      <!-- The only outbound link on this page, and a deliberate exception to
+           keeping it to one call to action. Everything above assumes a
+           stranger. Someone already on the list has nothing left to do here,
+           and sending them to follow is the next thing worth asking for. It
+           sits under the email ask, not beside it, so it does not compete
+           with the signup for anybody who is not already subscribed. -->
+      <div class="zo2-alt">
+        <p>Already on the list? Follow the campaign and Kickstarter will tell you itself the minute it opens.</p>
+        <a class="btn btn--ghost-l" id="ks-follow"
+           href="https://www.kickstarter.com/projects/risingwarriorgames/zombie-overlord-cursed-awakened"
+           target="_blank" rel="noopener">Follow on Kickstarter</a>
+      </div>
+    </div>
+  </section>
+
 </main>
 
 <footer class="lp-foot">
   <div class="lp-wrap">
     <p>&copy; 2026 Rising Warrior Games, Chattanooga, Tennessee</p>
     <p>
-      <a href="/">risingwarriorgames.com</a>
+      <a href="/privacy.html" target="_blank" rel="noopener">Privacy policy</a>
       <span aria-hidden="true">&middot;</span>
-      <a href="mailto:hello@risingwarriorgames.com">hello@risingwarriorgames.com</a>
+      <a href="mailto:overlord@risingwarriorgames.com">overlord@risingwarriorgames.com</a>
     </p>
   </div>
 </footer>
 
 <script>
 (function () {
-  /* ------------------------------------------------------------------
-     THE ONE LINE TO CHANGE.
+  /* The signup endpoint. Kept here so there is one line to change.
+     The form of this slug lives in the newsletter admin, which is also where
+     its redirect (to /zo2/thanks/), its tags and its welcome email are set. */
+  var ENDPOINT = 'https://news.risingwarriorgames.com/api/signup/zo2-landing';
 
-     Empty string  = this page shows the holding content above.
-     A URL         = it forwards there instead.
-
-     Use the PUBLIC Kickstarter URL. Never the preview link: its token
-     would be readable in this page's source by anyone.
-
-     There is also a meta refresh in <head> doing the same job for anyone
-     without JavaScript. Change both together or they will disagree.
-     ------------------------------------------------------------------ */
-  var DESTINATION = 'https://www.kickstarter.com/projects/risingwarriorgames/zombie-overlord-cursed-awakened';
-
-  var holding = document.getElementById('zo2-holding');
-  var forward = document.getElementById('zo2-forward');
-  var manual  = document.getElementById('zo2-manual');
   var q = new URLSearchParams(location.search);
 
-  /* Which printed code was scanned: /zo2/?s=flyer, ?s=con, ?s=card.
-     Lets one page serve several codes and still tell them apart. */
+  /* ---- QR codes -------------------------------------------------------
+     This URL used to be a bare forward to Kickstarter for printed codes,
+     which carried their source as ?s=flyer | con | card. Those codes are
+     still out there, so the parameter still works: it is reported as its
+     own event, and it stands in for utm_source when no real UTM came with
+     the visit. Nothing forwards anywhere now. The page is the destination. */
   var src = (q.get('s') || '').slice(0, 32);
-  if (typeof gtag === 'function') {
-    gtag('event', 'qr_scan', { event_category: 'zo2', event_label: src || 'none' });
+  if (src && typeof gtag === 'function') {
+    gtag('event', 'qr_scan', { event_category: 'zo2', event_label: src });
   }
 
-  if (!DESTINATION) return;
+  /* ---- carry the campaign tags through ---------------------------------
+     The form POSTs to another origin and the API redirects to /zo2/thanks/
+     at an address it holds, not one we pass, so the query string does not
+     survive the round trip. Stashing it here is what lets the thank-you
+     page put the same UTMs on the Kickstarter link. sessionStorage is per
+     tab and per origin, and we come back to this origin in the same tab. */
+  var KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
+  var tags = {};
+  KEYS.forEach(function (k) { tags[k] = q.get(k) || ''; });
+  if (!tags.utm_source && src) {
+    tags.utm_source = src;
+    tags.utm_medium = tags.utm_medium || 'print';
+    tags.utm_campaign = tags.utm_campaign || 'zo2';
+  }
+  try { sessionStorage.setItem('rwg_zo2_utm', JSON.stringify(tags)); } catch (e) {}
 
-  /* Carry the scan source through so Kickstarter sees where it came from. */
-  var url = DESTINATION;
-  var tag = 'utm_source=' + encodeURIComponent(src || 'qr') +
-            '&utm_medium=print&utm_campaign=zo2';
-  url += (url.indexOf('?') === -1 ? '?' : '&') + tag;
+  /* ---- the follow link at the foot of the page ------------------------
+     Tagged landing_follow, against the thank-you page's thanks_follow, so
+     the two are told apart in GA4: this one is a visitor who was already
+     subscribed, that one is a visitor who just signed up. */
+  var follow = document.getElementById('ks-follow');
+  if (follow) {
+    var parts = [];
+    ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term'].forEach(function (k) {
+      if (tags[k]) parts.push(k + '=' + encodeURIComponent(tags[k]));
+    });
+    if (!tags.utm_source) parts.push('utm_source=rwg_site');
+    if (!tags.utm_medium) parts.push('utm_medium=referral');
+    if (!tags.utm_campaign) parts.push('utm_campaign=zo2_prelaunch');
+    parts.push('utm_content=landing_follow');
+    follow.href += (follow.href.indexOf('?') === -1 ? '?' : '&') + parts.join('&');
 
-  if (holding) holding.hidden = true;
-  if (forward) forward.hidden = false;
-  if (manual) manual.href = url;
+    follow.addEventListener('click', function () {
+      /* transport beacon so the event is not dropped by the navigation. */
+      if (typeof gtag === 'function') {
+        gtag('event', 'click_ks_follow', {
+          event_category: 'zo2',
+          event_label: tags.utm_source || 'rwg_site',
+          transport_type: 'beacon'
+        });
+      }
+      if (typeof fbq === 'function') fbq('trackCustom', 'ks_follow', { content_name: 'zo2_landing' });
+    });
+  }
 
-  /* A beat so the holding frame paints and the analytics call gets away,
-     then go. replace() keeps this page out of the back button. */
-  setTimeout(function () { location.replace(url); }, 600);
+  var f = document.getElementById('rwg-signup-zo2-landing');
+  if (!f) return;
+  f.setAttribute('action', ENDPOINT);
+
+  var t0 = Date.now();
+  KEYS.forEach(function (k) { if (f.elements[k]) f.elements[k].value = tags[k]; });
+  if (f.elements.landing_path) f.elements.landing_path.value = location.pathname;
+
+  var submitting = false;
+  var btn = f.querySelector('button[type="submit"]');
+  var btnLabel = btn ? btn.textContent : '';
+
+  /* Reset if the browser restores this page from cache on a back navigation,
+     otherwise the button stays disabled and stuck on its pending label. */
+  window.addEventListener('pageshow', function (ev) {
+    if (!ev.persisted) return;
+    submitting = false;
+    f.removeAttribute('aria-busy');
+    if (!btn) return;
+    btn.disabled = false;
+    btn.classList.remove('is-busy');
+    btn.textContent = btnLabel;
+  });
+
+  f.addEventListener('submit', function (e) {
+    /* The API creates the subscriber and sends the welcome email before it
+       redirects, so show the button working and stop a second click sending
+       a second POST. */
+    if (submitting) { e.preventDefault(); return; }
+    submitting = true;
+    f.setAttribute('aria-busy', 'true');
+    setTimeout(function () {
+      if (!btn) return;
+      btn.disabled = true;
+      btn.classList.add('is-busy');
+      btn.textContent = 'Joining...';
+    }, 0);
+    if (f.elements.elapsed_ms) f.elements.elapsed_ms.value = String(Date.now() - t0);
+    /* Diagnostic only, NOT the conversion. The conversion fires on
+       /zo2/thanks/?signup=ok. Keeping a submit event here means a gap
+       between submits and conversions shows up as a broken endpoint rather
+       than as quiet, invisible failure. */
+    if (typeof gtag === 'function') {
+      gtag('event', 'form_submit', {
+        event_category: 'signup',
+        event_label: 'zo2-landing',
+        campaign: tags.utm_campaign || ''
+      });
+    }
+  });
 })();
 </script>
 </body>

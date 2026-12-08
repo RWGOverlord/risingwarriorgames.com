@@ -89,3 +89,24 @@ The print masters live in `../misfits-print-files/` (next to the repo, not in
 it), under their original names. `rune-zoom-420.jpg` is a hand crop of the
 Mailman swap card's top right corner (84 px square at x 664, y 0 of the
 trimmed card, enlarged to 420).
+
+## Cursed Awakened art (/zo2/)
+
+The `ZO2_*` masters in `images/` are flattened JPEGs, not PNGs. The sources are
+print-resolution unreleased art on transparency, and PNG is the wrong format
+for painted character art at these sizes: the five together came to 2.4 MB at
+2x against a 1.5 MB budget for the page. Each one is composited onto the exact
+background colour of the panel it sits on, which leaves the alpha channel with
+nothing to carry.
+
+`build-images.sh` cannot do that itself. It keeps a PNG master a PNG by design,
+and its `>jpg` override is reserved for art that is already full-bleed. So the
+flattening runs first, in `../prepare-zo2-art.py` (next to the repo, not in it,
+like `../misfits-print-files/`), and only the web-sized masters it writes are
+committed.
+
+    python3 ../prepare-zo2-art.py     # writes images/ZO2_*.jpg
+    bash tools/build-images.sh        # writes images/opt/ZO2_*-NNN.jpg
+
+If `--white`, `--paper` or the charcoal band colour change in `styles.css`,
+re-run the first step or the art grows a visible rectangle.

@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-J8B76D89RC"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-J8B76D89RC');
+</script>
+<!-- Meta Pixel -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '2085516798873588');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=2085516798873588&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thanks for your interest in Cursed Awakened</title>
+<meta name="description" content="Follow Zombie Overlord: Cursed Awakened on Kickstarter for launch news, and watch for email updates once your subscription is confirmed.">
+<meta name="robots" content="noindex, follow">
+<link rel="icon" href="/favicon.ico?v=2" sizes="any">
+<link rel="icon" type="image/png" href="/images/RWG_Favicon.png?v=2">
+<link rel="apple-touch-icon" href="/images/RWG_AppleTouch.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body class="lp zo2-page">
+
+<header class="lp-top">
+  <img src="/images/opt/RWG_Name_Logo-180.png"
+       srcset="/images/opt/RWG_Name_Logo-180.png 180w, /images/opt/RWG_Name_Logo-270.png 270w"
+       sizes="90px" width="180" height="108" decoding="async" alt="Rising Warrior Games">
+</header>
+
+<main>
+
+  <!-- The signup API redirects here with ?signup=ok | invalid | closed. The
+       default markup is the ok state, so the page still reads correctly with
+       no JavaScript, and the other two are revealed by the script at the end.
+
+       WHY THIS PAGE DOES NOT SAY "YOU ARE SUBSCRIBED".
+
+       ?signup=ok is not a success signal. The API returns it, byte for byte
+       identically, for a new subscriber, for somebody already on the list,
+       for an address that previously unsubscribed and is suppressed, for a
+       submission over the rate limit, and for one the bot checks caught. The
+       welcome email only goes out in the first of those five. That is
+       deliberate on the API's side, not an oversight: a public endpoint that
+       answered differently would let anyone test whether a given address is
+       on the list. See the ORDER comment at the top of the newsletter app's
+       src/app/api/signup/[slug]/route.ts.
+
+       So the copy here confirms nothing it cannot know. It thanks them, it
+       points at Kickstarter, and it describes the welcome email as a
+       conditional rather than a promise. The same wording is correct for
+       somebody who typed the URL in with no parameter at all, which is why
+       that case shares this block instead of needing one of its own. -->
+
+  <section class="lp-sec lp-thanks">
+    <div class="lp-wrap lp-narrow">
+
+      <!-- ok, and the no-parameter case -->
+      <div id="state-ok">
+        <p class="eyebrow mono">Welcome, Overlord</p>
+        <h1>Thanks for your interest in Cursed Awakened.</h1>
+        <p class="lp-lede">Follow the project on Kickstarter for launch news, and look out for email updates once your subscription is confirmed.</p>
+      </div>
+
+      <!-- invalid -->
+      <div id="state-invalid" hidden>
+        <p class="eyebrow mono">Signup unsuccessful</p>
+        <h1>We couldn't complete your signup.</h1>
+        <p class="lp-lede">Check your email address and try again.</p>
+        <p class="zo2-act"><a class="btn" href="/zo2/#lp-email">Try again</a></p>
+        <p class="lp-note">If you're still having trouble, contact
+          <a href="mailto:overlord@risingwarriorgames.com">overlord@risingwarriorgames.com</a>.</p>
+      </div>
+
+      <!-- closed -->
+      <div id="state-closed" hidden>
+        <p class="eyebrow mono">Signups closed</p>
+        <h1>Email signups are currently closed.</h1>
+        <p class="lp-lede">You can still follow Cursed Awakened on Kickstarter for launch news.</p>
+        <!-- Its own button rather than the shared one below, which is hidden
+             in this state. Class, not id, so the script can tag every follow
+             link on the page without two elements answering to one id. -->
+        <p class="zo2-act">
+          <a class="btn js-ks-follow"
+             href="https://www.kickstarter.com/projects/risingwarriorgames/zombie-overlord-cursed-awakened"
+             target="_blank" rel="noopener">Follow on Kickstarter</a>
+        </p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- The primary next step, on the same charcoal the landing page uses for
+       its own emphasis. Hidden on invalid, where the job is to get the
+       address corrected, and on closed, which carries its own copy of this
+       button above. -->
+  <section class="lp-cta zo2-dark" id="state-follow">
+    <div class="lp-wrap lp-narrow">
+      <h2>Follow the awakening on Kickstarter.</h2>
+      <p>It takes one tap on the prelaunch page, and Kickstarter sends you the launch reminder itself.</p>
+      <a class="btn js-ks-follow"
+         href="https://www.kickstarter.com/projects/risingwarriorgames/zombie-overlord-cursed-awakened"
+         target="_blank" rel="noopener">Follow on Kickstarter</a>
+      <p class="lp-cta-note">Following is free. You won't be charged or committed to backing.</p>
+    </div>
+  </section>
+
+  <section class="lp-sec" id="state-inbox">
+    <div class="lp-wrap lp-narrow">
+      <h2>What's coming to your inbox</h2>
+      <ul class="lp-points">
+        <li><b>Meet the Overlords.</b> Discover the risen figures competing for the throne.</li>
+        <li><b>See the game take shape.</b> Get previews of the art and gameplay.</li>
+        <li><b>Know when it's time.</b> Get an email when the campaign launches.</li>
+      </ul>
+
+      <p class="lp-note">If you've just signed up, check your inbox and your spam or Promotions folder for a welcome email. Already subscribed? You're all set. You can unsubscribe from any email with one click, and the
+        <a href="/privacy.html">privacy policy</a> explains what we keep.</p>
+    </div>
+  </section>
+
+  <!-- The first game. The pair used to be two --line outlined buttons, which
+       measured 1.18:1 against this tint band: the box was invisible and only
+       the label read. Now the primary is the house filled gold and the
+       secondary is outlined gold (border 3.24:1, label --gold-ink 4.94:1), so
+       both are visible and the pair carries its own hierarchy. The filled one
+       still sits in a lighter band below the charcoal Kickstarter CTA, which
+       keeps that the louder ask. Hidden on invalid and on closed. -->
+  <section class="lp-sec lp-sec--tint" id="state-offer">
+    <div class="lp-wrap lp-narrow">
+      <h2>Discover the original Zombie Overlord</h2>
+      <p>Build your army by luring Survivors into Traps and turning them into undead Minions. The original <b>Zombie Overlord</b> is available now.</p>
+      <p>Cursed Awakened is a standalone game. You don't need the original to play.</p>
+      <p class="acts">
+        <a class="btn" href="/zombieoverlord.html">Explore the original game</a>
+        <a class="btn btn--ghost" href="/play/">Try it on Tabletop Simulator</a>
+      </p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="lp-foot">
+  <div class="lp-wrap">
+    <p>&copy; 2026 Rising Warrior Games, Chattanooga, Tennessee</p>
+    <p>
+      <a href="/privacy.html">Privacy policy</a>
+      <span aria-hidden="true">&middot;</span>
+      <a href="mailto:overlord@risingwarriorgames.com">overlord@risingwarriorgames.com</a>
+    </p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var state = new URLSearchParams(location.search).get('signup');
+
+  var ok      = document.getElementById('state-ok');
+  var invalid = document.getElementById('state-invalid');
+  var closed  = document.getElementById('state-closed');
+
+  /* Everything that only makes sense to somebody whose signup went through:
+     the shared follow panel, what the emails will contain, and the first
+     game. All three come off for invalid and for closed. */
+  var after = ['state-follow', 'state-inbox', 'state-offer'].map(function (id) {
+    return document.getElementById(id);
+  });
+  function hideAfter() {
+    after.forEach(function (el) { if (el) el.hidden = true; });
+  }
+
+  if (state === 'invalid') {
+    ok.hidden = true; invalid.hidden = false; hideAfter();
+    document.title = 'We could not complete your signup';
+  } else if (state === 'closed') {
+    ok.hidden = true; closed.hidden = false; hideAfter();
+    document.title = 'Email signups are currently closed';
+  }
+
+  /* The conversion, on an explicit ok only. No parameter means somebody
+     reached this page directly, which is not a signup, and invalid and
+     closed are not either.
+
+     This count runs above real new subscribers by design, for the reason
+     set out in the comment at the top of <main>: ok also covers repeat,
+     suppressed, rate limited and bot submissions. The newsletter admin
+     holds the true numbers. The page's wording is hedged to match; the
+     event is not, because a trend is still worth having.
+
+     sign_up rather than the spec's generate_lead, to match the method
+     parameter the other two forms on the site already report under. */
+  if (state === 'ok') {
+    if (typeof gtag === 'function') gtag('event', 'sign_up', { method: 'zo2-landing' });
+    if (typeof fbq === 'function') fbq('track', 'Lead');
+  }
+
+  /* ---- the follow links ----------------------------------------------
+     There are two in the markup and never more than one on screen: the
+     shared panel, and the one inside the closed state. Both are tagged the
+     same way.
+
+     The landing page stashed the visit's UTMs before the form POSTed, since
+     the API redirects here at a fixed address of its own and the query
+     string does not survive the round trip. Putting them back means a
+     follow is still attributable to whatever sent them. */
+  var follows = document.querySelectorAll('.js-ks-follow');
+  if (!follows.length) return;
+
+  var tags = {};
+  try { tags = JSON.parse(sessionStorage.getItem('rwg_zo2_utm') || '{}') || {}; } catch (e) {}
+
+  var parts = [];
+  ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term'].forEach(function (k) {
+    if (tags[k]) parts.push(k + '=' + encodeURIComponent(tags[k]));
+  });
+  if (!tags.utm_source) parts.push('utm_source=rwg_site');
+  if (!tags.utm_medium) parts.push('utm_medium=referral');
+  if (!tags.utm_campaign) parts.push('utm_campaign=zo2_prelaunch');
+  /* utm_content names the step, not the origin, so it is always ours. The
+     landing page's own follow button uses landing_follow, which is how the
+     two are told apart: that one is somebody who was already subscribed,
+     this one is somebody who just came through the form. */
+  parts.push('utm_content=thanks_follow');
+  var query = parts.join('&');
+
+  Array.prototype.forEach.call(follows, function (a) {
+    a.href += (a.href.indexOf('?') === -1 ? '?' : '&') + query;
+    a.addEventListener('click', function () {
+      /* transport beacon so the event is not dropped by the navigation. */
+      if (typeof gtag === 'function') {
+        gtag('event', 'click_ks_follow', {
+          event_category: 'zo2',
+          event_label: tags.utm_source || 'rwg_site',
+          transport_type: 'beacon'
+        });
+      }
+      if (typeof fbq === 'function') fbq('trackCustom', 'ks_follow', { content_name: 'zo2_prelaunch' });
+    });
+  });
+})();
+</script>
+</body>
+</html>
