@@ -69,7 +69,7 @@ It's a deck-builder for two to four players, ages 14 and up, and a game takes 30
 
 In other words, it's the opposite pitch from Plants vs. Zombies. No teamwork, and you're the one with the zombies.
 
-Zombie Overlord [funded on Kickstarter](https://www.kickstarter.com/projects/zombieoverlord/zombie-overlord) in 13 hours and starts shipping in November 2026. The [full rules](/rules.html) are free to read if you'd like to see how it plays first.
+Zombie Overlord [funded on Kickstarter](https://www.kickstarter.com/projects/zombieoverlord/zombie-overlord) in 13 hours and is shipping now. The [full rules](/rules.html) are free to read if you'd like to see how it plays first.
 
 *Zombie Overlord is published by Rising Warrior Games, the publisher of this site.*
 

@@ -538,7 +538,7 @@
       h += '<span class="odel-in">';
       h += '<span class="odel-head"><b>No, ship it to me</b>';
       h += '<span class="odel-amt" id="ord-ship-amt"></span></span>';
-      h += '<span class="odel-meta"><span>Posted from Chattanooga</span><span>Fulfillment begins November 2026</span></span>';
+      h += '<span class="odel-meta"><span>Posted from Chattanooga</span><span>Posted within 2 business days</span></span>';
       h += '</span></label>';
 
       h += '</div>';
@@ -551,7 +551,7 @@
       h += '<span class="odel-in">';
       h += '<span class="odel-head"><b>Ship it to me</b>';
       h += '<span class="odel-amt" id="ord-ship-amt"></span></span>';
-      h += '<span class="odel-meta"><span>Posted from Chattanooga</span><span>Fulfillment begins November 2026</span></span>';
+      h += '<span class="odel-meta"><span>Posted from Chattanooga</span><span>Posted within 2 business days</span></span>';
       h += '</span></label>';
       h += '</div>';
     }

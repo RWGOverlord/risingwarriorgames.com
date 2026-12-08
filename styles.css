@@ -377,7 +377,7 @@ h1,h2,h3,h4{color:var(--ink); margin:0}
 .watch{padding-top:88px; padding-bottom:88px; scroll-margin-top:100px}
 .lite{position:relative; aspect-ratio:16/9; border:1px solid var(--line); border-radius:var(--r);
   overflow:hidden; background:var(--green)}
-.lite img,.lite iframe{width:100%; height:100%; object-fit:cover; display:block; border:0}
+.lite img,.lite iframe,.lite video{width:100%; height:100%; object-fit:cover; display:block; border:0}
 .lite-play{position:absolute; inset:0; width:100%; height:100%; display:grid; place-items:center;
   padding:0; border:0; cursor:pointer; background:rgba(20,32,26,.3); transition:.18s ease}
 .lite-play:hover{background:rgba(20,32,26,.14)}

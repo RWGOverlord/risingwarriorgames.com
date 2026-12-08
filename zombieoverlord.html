@@ -71,11 +71,11 @@
   "offers": {
     "@type": "AggregateOffer",
     "priceCurrency": "USD",
-    "lowPrice": "32",
-    "highPrice": "60",
-    "offerCount": 3,
+    "lowPrice": "36",
+    "highPrice": "44",
+    "offerCount": 2,
     "availability": "https://schema.org/InStock",
-    "priceValidUntil": "2026-11-14",
+    "priceValidUntil": "2027-12-31",
     "seller": {
       "@type": "Organization",
       "name": "Rising Warrior Games"
@@ -390,7 +390,7 @@
       "name": "When will my order arrive?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Zombie Overlord is out of the factory and fulfillment begins in November 2026. Kickstarter pledges and earlier preorders go out alongside orders placed here."
+        "text": "Zombie Overlord is in stock and shipping now. Orders are posted from Chattanooga within 2 business days, and you get a second email with tracking when yours goes out."
       }
     },
     {
@@ -481,7 +481,7 @@
             <div><dt>Age</dt><dd>14+</dd></div>
             <div><dt>Cards</dt><dd>194</dd></div>
           </dl>
-          <p class="zo-status">Ordering open · fulfillment begins November 2026</p>
+          <p class="zo-status">Shipping now · posted within 2 business days</p>
           <div class="zo-cta" data-loc="hero">
             <a class="btn" href="#preorder">Order the game</a>
             <a class="btn btn--ghost-l" href="/rules.html">Read the rules</a>
@@ -557,12 +557,22 @@
         <h2>Forty seconds of the horde</h2>
         <p>The campaign trailer. If you would rather see a full game played end to end, there is <a href="#playthrough">an eight-minute playthrough</a> further down the page.</p>
       </div>
-      <video class="trailer-vid" controls playsinline preload="none"
-             poster="images/opt/Video_Cover-1100.jpg"
-             width="1920" height="1080">
-        <source src="videos/Launch_Video.mp4" type="video/mp4">
-        <p class="trailer-fallback">Your browser can't play this video. <a href="videos/Launch_Video.mp4">Download it instead</a> (MP4, 9 MB).</p>
-      </video>
+      <!-- Click to play, rather than a <video poster>. A poster attribute
+           takes neither srcset nor loading, so every visitor was eagerly
+           downloading the 1100px frame at 302 KB for a section three
+           screens down the page, phones included. As an ordinary <img> it
+           is lazy and responsive. The play control is a real link to the
+           file, so with JavaScript off it still hands over the video. -->
+      <div class="lite" id="zo-trailer" data-src="videos/Launch_Video.mp4">
+        <img src="images/opt/Video_Cover-1100.jpg"
+             srcset="images/opt/Video_Cover-640.jpg 640w, images/opt/Video_Cover-1100.jpg 1100w"
+             sizes="(max-width:920px) calc(100vw - 64px), 1100px"
+             width="1920" height="1080" alt="" loading="lazy" decoding="async">
+        <a class="lite-play" href="videos/Launch_Video.mp4"
+           aria-label="Play the Zombie Overlord trailer, MP4, 9 MB">
+          <span class="lite-tri" aria-hidden="true"></span>
+        </a>
+      </div>
     </div>
   </section>
 
@@ -592,6 +602,64 @@
   </section>
 
   <!-- PILLARS: "Three Things That Set It Apart", from the live ZO page -->
+  <!-- The signup used to sit last on the page, at 20.5 phone screens, which
+       is past the point almost anybody reaches: the page is 22.5 screens
+       tall. Here it is at about 5.6, after the pitch, the bundle price, the
+       trailer and how a turn plays, so a reader has seen enough to want it
+       but has not yet committed to the long middle of the page.
+
+       Deliberately NOT a second call to action competing with Order. It is
+       the exit for somebody who is not buying today, which is the one
+       arrangement that has been tested and found not to cost sales. The
+       primary path stays the hero button and the order panel below.
+
+       One form only. news.js binds with querySelector and getElementById,
+       so a second copy on the page would bind nothing and collide on ids. -->
+  <section class="news" id="news">
+    <div class="wrap">
+      <p class="eyebrow mono" style="justify-content:center">Not ordering today?</p>
+      <h2>The Horde is Growing</h2>
+      <p>Restocks, expansions and what Rising Warrior builds next, straight to your inbox. Take the box when you are ready for it.</p>
+      <div id="news-form-wrap">
+        <form id="rwg-signup-store-welcome" method="post" action="https://news.risingwarriorgames.com/api/signup/store-welcome">
+          <label class="vh" for="news-email">Your email address</label>
+          <input id="news-email" type="email" name="email" autocomplete="email"
+                 placeholder="Enter your email address" required>
+
+          <!-- Optional on the API. Kept in the payload but hidden, so this stays
+               a one field form. Swap to a visible input to collect a first name. -->
+          <input type="hidden" name="first_name" value="">
+          <input type="hidden" name="last_name" value="">
+
+          <!-- Bot trap: real people never see this, bots fill it in. -->
+          <div class="news-hp" aria-hidden="true">
+            <input type="text" name="rwg_hp" autocomplete="off" tabindex="-1">
+          </div>
+
+          <input type="hidden" name="elapsed_ms" value="">
+          <input type="hidden" name="utm_source" value="">
+          <input type="hidden" name="utm_medium" value="">
+          <input type="hidden" name="utm_campaign" value="">
+          <input type="hidden" name="utm_content" value="">
+          <input type="hidden" name="utm_term" value="">
+          <input type="hidden" name="landing_path" value="">
+
+          <button type="submit" class="btn btn--green">Join</button>
+        </form>
+        <small id="news-invalid" class="news-msg news-msg--bad" hidden>That address did not work. Check it for a typo and try again.</small>
+        <small>By signing up, you agree to receive the Rising Warrior Games newsletter: news about our games, updates, and offers by email. Unsubscribe anytime with one click. <a href="/privacy.html">Privacy policy</a>.</small>
+      </div>
+
+      <div id="news-ok" class="news-msg news-msg--good" hidden>
+        <p><b>You are on the list.</b> A welcome email is on its way. If it does not turn up, look in spam or promotions.</p>
+      </div>
+
+      <div id="news-closed" class="news-msg" hidden>
+        <p><b>Signups are paused right now.</b> Try again shortly, or email <a href="mailto:overlord@risingwarriorgames.com">overlord@risingwarriorgames.com</a>.</p>
+      </div>
+    </div>
+  </section>
+
   <section class="pillars wrap">
     <div class="sec-head">
       <p class="eyebrow mono">What makes it unique</p>
@@ -836,7 +904,7 @@
       <div class="sec-head">
         <p class="eyebrow mono">Ordering</p>
         <h2>Order Zombie Overlord</h2>
-        <p>Direct from the studio. Pick an edition, add the playmats you want, then tell us where to ship it. Fulfillment begins November 2026.</p>
+        <p>Direct from the studio. Pick an edition, add the playmats you want, then tell us where to ship it. Orders are posted from Chattanooga within 2 business days.</p>
       </div>
 
       <!-- ORDER PANEL: built by store.js from GET /api/catalog on the
@@ -872,7 +940,7 @@
       </div>
 
       <div class="trust">
-        <span><b>Fulfillment begins November 2026</b></span>
+        <span><b>Posted within 2 business days</b></span>
                 <span><b>Questions?</b> overlord@risingwarriorgames.com</span>
       </div>
 
@@ -971,7 +1039,7 @@
 
       <details>
         <summary>When will my order arrive?</summary>
-        <div><p>Zombie Overlord is out of the factory and fulfillment begins in November 2026. Kickstarter pledges and earlier preorders go out alongside orders placed here.</p></div>
+        <div><p>Zombie Overlord is in stock and shipping now. Orders are posted from Chattanooga within 2 business days, and you get a second email with tracking when yours goes out.</p></div>
       </details>
 
       <details>
@@ -1016,50 +1084,6 @@
        The signup API 303s back to this page with ?signup=ok | invalid | closed.
        The form is the default markup, so the section is correct before any
        JavaScript runs, and the states below are revealed by news.js. -->
-  <section class="news" id="news">
-    <div class="wrap">
-      <p class="eyebrow mono" style="justify-content:center">Stay in the loop</p>
-      <h2>The Horde is Growing</h2>
-      <p>Restocks, expansions and what Rising Warrior builds next, straight to your inbox.</p>
-      <div id="news-form-wrap">
-        <form id="rwg-signup-store-welcome" method="post" action="https://news.risingwarriorgames.com/api/signup/store-welcome">
-          <label class="vh" for="news-email">Your email address</label>
-          <input id="news-email" type="email" name="email" autocomplete="email"
-                 placeholder="Enter your email address" required>
-
-          <!-- Optional on the API. Kept in the payload but hidden, so this stays
-               a one field form. Swap to a visible input to collect a first name. -->
-          <input type="hidden" name="first_name" value="">
-          <input type="hidden" name="last_name" value="">
-
-          <!-- Bot trap: real people never see this, bots fill it in. -->
-          <div class="news-hp" aria-hidden="true">
-            <input type="text" name="rwg_hp" autocomplete="off" tabindex="-1">
-          </div>
-
-          <input type="hidden" name="elapsed_ms" value="">
-          <input type="hidden" name="utm_source" value="">
-          <input type="hidden" name="utm_medium" value="">
-          <input type="hidden" name="utm_campaign" value="">
-          <input type="hidden" name="utm_content" value="">
-          <input type="hidden" name="utm_term" value="">
-          <input type="hidden" name="landing_path" value="">
-
-          <button type="submit" class="btn btn--green">Join</button>
-        </form>
-        <small id="news-invalid" class="news-msg news-msg--bad" hidden>That address did not work. Check it for a typo and try again.</small>
-        <small>By signing up, you agree to receive the Rising Warrior Games newsletter: news about our games, updates, and offers by email. Unsubscribe anytime with one click. <a href="/privacy.html">Privacy policy</a>.</small>
-      </div>
-
-      <div id="news-ok" class="news-msg news-msg--good" hidden>
-        <p><b>You are on the list.</b> A welcome email is on its way. If it does not turn up, look in spam or promotions.</p>
-      </div>
-
-      <div id="news-closed" class="news-msg" hidden>
-        <p><b>Signups are paused right now.</b> Try again shortly, or email <a href="mailto:overlord@risingwarriorgames.com">overlord@risingwarriorgames.com</a>.</p>
-      </div>
-    </div>
-  </section>
 
 </main>
 
@@ -1139,6 +1163,25 @@
 
   bind(lite.querySelector('.lite-play'));
   Array.prototype.forEach.call(document.querySelectorAll('.chapter'), bind);
+})();
+
+/* Trailer facade. The MP4 is fetched only once somebody presses play, which
+   was already true under preload="none"; what changes is that the poster
+   frame now loads lazily and at a size that suits the screen. */
+(function () {
+  var lite = document.getElementById('zo-trailer');
+  if (!lite) return;
+  lite.querySelector('.lite-play').addEventListener('click', function (e) {
+    e.preventDefault();
+    var v = document.createElement('video');
+    v.src = lite.getAttribute('data-src');
+    v.controls = true;
+    v.autoplay = true;
+    v.playsInline = true;
+    lite.textContent = '';
+    lite.appendChild(v);
+    v.focus();
+  });
 })();
 </script>
 <script src="nav.js" defer></script>
