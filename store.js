@@ -222,7 +222,9 @@
     if (expansion && (m.addable_addons || []).indexOf('mini_expansion') >= 0) {
       items.push('The Mini Expansion ships free on its own');
     }
-    items.push('Free shipping on ' + m.free_from_mats + ' playmats or more');
+    items.push(noGameFreeNow(m)
+      ? 'Free shipping on every order right now'
+      : 'Free shipping on ' + m.free_from_mats + ' playmats or more');
     items.push(where ? 'Ships to ' + where + ' only' : 'Limited shipping');
     return {
       id: MATS_ID,
@@ -316,6 +318,20 @@
     return min;
   }
 
+  /* True when a mats-only order is already quoted at 0, which is what a
+     free-region shipping sale does to the flat rate.
+
+     Read from the quote rather than from promo, deliberately. The amounts on
+     this page always come from shipping_quotes, so asking the same source
+     the price comes from is the one way this copy cannot contradict what
+     checkout charges. It also needs no new catalog key: a sale that ends
+     puts the rate back and this goes false on its own. */
+  function noGameFreeNow(m) {
+    if (!m || !m.shipping_quotes || !m.regions) return false;
+    var one = m.shipping_quotes['1'];
+    return !!one && one[(m.regions[0] || {}).id] === 0;
+  }
+
   /* The sale's free-shipping tier, from the catalog's promo: which edition
      and how many playmats. Wording only; every amount still comes from
      shipping_quotes, which already prices the tier at 0. */
@@ -346,6 +362,9 @@
       /* Nothing ticked, or extras only: shipping is already free, and
          "add 4 more and it is free" beside a free order reads as a bug. */
       if (!n) return itemCount() ? 'Shipping is free on this order.' : '';
+      /* While a sale ships this rate free, every count is free, so the
+         "add 2 more" nudge would sit under an order already quoted at 0. */
+      if (noGameFreeNow(m)) return 'Shipping is free on this order.';
       if (n >= m.free_from_mats) return 'Shipping is free on this order.';
       var need = m.free_from_mats - n;
       var spare = 0;
@@ -763,10 +782,19 @@
         /* Name the expansion only while it is actually on sale on its own:
            the catalog decides, not this file. */
         var hasExtra = (mo.addable_addons || []).some(function (id) { return !isMat(addon(id)); });
-        h += '<p class="shipping-foot"><b>Add-ons with no game</b> post in a mailer: a flat '
-           + esc(money(rate)) + ' for playmats, free with ' + mo.free_from_mats + ' or more'
-           + (hasExtra ? ', and free for the Mini Expansion on its own' : '') + '. '
-           + esc((mo.regions || []).map(function (r) { return r.label; }).join(' and ')) + ' only.</p>';
+        var where = esc((mo.regions || []).map(function (r) { return r.label; }).join(' and '));
+        /* A sale that takes this rate to 0 makes the flat-rate sentence
+           nonsense: it would read "a flat $0.00 for playmats, free with 4 or
+           more". Say the simple true thing instead. */
+        if (noGameFreeNow(mo)) {
+          h += '<p class="shipping-foot"><b>Add-ons with no game</b> post free in a mailer'
+             + (hasExtra ? ', the Mini Expansion included' : '') + '. ' + where + ' only.</p>';
+        } else {
+          h += '<p class="shipping-foot"><b>Add-ons with no game</b> post in a mailer: a flat '
+             + esc(money(rate)) + ' for playmats, free with ' + mo.free_from_mats + ' or more'
+             + (hasExtra ? ', and free for the Mini Expansion on its own' : '') + '. '
+             + where + ' only.</p>';
+        }
       }
     }
 
