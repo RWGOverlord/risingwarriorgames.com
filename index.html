@@ -85,6 +85,7 @@
     <nav class="nav" id="site-nav">
       <a class="on" href="/">Home</a>
       <a href="/zombieoverlord.html">Zombie Overlord</a>
+      <a href="/zo2/" data-promo="zo2_nav">Cursed Awakened</a>
       <a href="/rules.html">Rules</a>
       <a href="/blog/">Blog</a>
       <a href="#studio">Studio</a>
@@ -131,13 +132,54 @@
     <p class="proof-src"><a href="https://www.kickstarter.com/projects/zombieoverlord/zombie-overlord" target="_blank" rel="noopener">See the funded campaign on Kickstarter</a></p>
   </div>
 
-  <!-- ONE game. No roadmap, no unannounced titles. -->
+  <!-- ANNOUNCEMENT: the sequel, announced 2026-12-02.
+
+       It sits below the hero and the proof strip rather than replacing the
+       hero. The hero sells the studio, which is the whole point of this
+       page, and the strip is the first game's evidence and has to stay next
+       to the thing it is evidence for. This is the first full section after
+       them, so it is still the first thing a visitor meets on scrolling.
+
+       One button, and it points at /zo2/, not at Kickstarter. The landing
+       page is where the email capture and the tracked follow both live, and
+       an address we own is worth more than a follow we cannot contact.
+       Linking out from here would leak people off the site before they ever
+       read the pitch. -->
+  <section class="announce" id="cursed-awakened">
+    <div class="wrap">
+      <div class="announce-grid">
+        <div>
+          <p class="eyebrow mono">Announced · our second game</p>
+          <h2>Zombie Overlord<br><em>Cursed Awakened</em></h2>
+          <p class="announce-hook">Don't kill the survivors. Corrupt them.</p>
+          <p class="announce-lede">Become a risen legend of the occult in a standalone competitive deck-building game. Build Pylons, corrupt the living, and turn their cards into Minions for your undead army.</p>
+          <p class="announce-when mono">Coming to Kickstarter</p>
+          <div class="acts">
+            <a class="btn" href="/zo2/" data-promo="zo2_home_band">See Cursed Awakened</a>
+          </div>
+        </div>
+        <figure class="announce-fig">
+          <!-- Composited onto this band's charcoal, not transparent. It must
+               not be reused on any other background. See styles.css. -->
+          <img src="images/opt/ZO2_Box_Dark-440.jpg"
+               srcset="images/opt/ZO2_Box_Dark-440.jpg 440w, images/opt/ZO2_Box_Dark-880.jpg 880w"
+               sizes="(max-width:920px) 300px, 400px"
+               width="880" height="936" loading="lazy" decoding="async"
+               alt="The Zombie Overlord: Cursed Awakened box">
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- Two titles now: one shipping, one announced. Nothing unannounced. -->
   <section class="games wrap" id="games">
     <div class="sec-head">
       <p class="eyebrow mono">Our games</p>
-      <h2>Zombie Overlord</h2>
-      <p>Our first game. Funded on Kickstarter, manufactured, and shipping now.</p>
+      <h2>What we are building</h2>
+      <p>One game shipping now, and a standalone sequel on the way.</p>
     </div>
+
+    <div class="gstack">
 
     <article class="gcard">
       <div class="gcard-img">
@@ -162,6 +204,30 @@
         </div>
       </div>
     </article>
+
+    <article class="gcard gcard--flip">
+      <div class="gcard-img">
+        <img src="images/opt/ZO2_Box_Cover-1000.jpg"
+             srcset="images/opt/ZO2_Box_Cover-560.jpg 560w, images/opt/ZO2_Box_Cover-760.jpg 760w, images/opt/ZO2_Box_Cover-1000.jpg 1000w"
+             sizes="(max-width:560px) calc(100vw - 48px), (max-width:920px) calc(100vw - 64px), 484px"
+             width="1000" height="1000" loading="lazy" decoding="async" alt="Zombie Overlord: Cursed Awakened cover art">
+      </div>
+      <div class="gcard-body">
+        <span class="badge badge--soon">Announced</span>
+        <h3>Cursed Awakened</h3>
+        <p class="tag">The standalone Zombie Overlord sequel. You rise as a legend of the occult, build Pylons, and corrupt the living into Minions for your own undead army.</p>
+        <dl class="facts">
+          <div><dt>Players</dt><dd>2&ndash;4</dd></div>
+          <div><dt>Playtime</dt><dd>30&ndash;40 min</dd></div>
+          <div><dt>Age</dt><dd>14+</dd></div>
+        </dl>
+        <div class="acts">
+          <a class="btn" href="/zo2/" data-promo="zo2_home_card">See Cursed Awakened</a>
+          <a class="btn btn--ghost" href="/zo2/#lp-email" data-promo="zo2_home_card_list">Join the launch list</a>
+        </div>
+      </div>
+    </article>
+    </div>
   </section>
 
   <!-- STUDIO: dark green band, short. -->

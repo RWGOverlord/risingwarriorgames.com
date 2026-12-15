@@ -211,7 +211,40 @@
     });
   }
 
+  /* ---- internal promo clicks -------------------------------------------
+     Any link carrying data-promo reports a GA4 select_promo naming the block
+     it sits in. This is what tells us whether the Cursed Awakened band on
+     the home page and the one on the game page are earning their place,
+     which referrer reporting alone cannot: both send people to the same
+     /zo2/ and GA4 groups internal referrers by page, not by block.
+
+     GA4 only, on purpose. These are navigations inside the site, not
+     conversions. Sending them to Meta would teach the pixel that clicking a
+     band is worth what joining the list is worth, and the landing page
+     fires its own ViewContent the moment it loads anyway.
+
+     Delegated from the document, so markup added later is covered without
+     rewiring, and with beacon transport so the hit survives the navigation
+     the click is about to start. */
+  function wirePromoClicks() {
+    d.addEventListener('click', function (e) {
+      var t = e.target;
+      if (!t || typeof t.closest !== 'function') return;
+      var a = t.closest('[data-promo]');
+      if (!a) return;
+      track({
+        ga: 'select_promo',
+        gaParams: {
+          promotion_name: String(a.getAttribute('data-promo')).slice(0, 64),
+          creative_slot: d.location.pathname
+        },
+        beacon: true
+      });
+    });
+  }
+
   captureUtms();
+  wirePromoClicks();
 
   if (d.readyState === 'loading') {
     d.addEventListener('DOMContentLoaded', decorateKickstarterLinks);
