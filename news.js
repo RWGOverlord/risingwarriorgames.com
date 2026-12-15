@@ -71,9 +71,18 @@
   if (state === 'ok') {
     if (wrap) wrap.hidden = true;
     if (ok) ok.hidden = false;
-    /* The slug names which form converted: website-welcome or store-welcome. */
-    if (formKey && typeof gtag === 'function') {
-      gtag('event', 'sign_up', { method: formKey });
+    /* The slug names which form converted: website-welcome or store-welcome.
+       content_name is the form's location rather than its slug, because that
+       is what the Meta custom conversion reads: everything here is zo1, and
+       only the Cursed Awakened form reports zo2. GA4 stays on sign_up. */
+    var PLACE = { 'website-welcome': 'newsletter_home', 'store-welcome': 'newsletter_store' };
+    if (formKey && window.RWG) {
+      RWG.trackOnce('lead_' + formKey, {
+        meta: 'Lead',
+        params: { content_name: PLACE[formKey] || formKey, content_category: 'zo1' },
+        ga: 'sign_up',
+        gaParams: { method: formKey }
+      });
     }
   } else if (state === 'invalid') {
     /* Keep the form up: they need to correct a typo, not start over. */

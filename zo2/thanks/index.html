@@ -1,31 +1,9 @@
+---
+---
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-J8B76D89RC"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'G-J8B76D89RC');
-</script>
-<!-- Meta Pixel -->
-<script>
-!function(f,b,e,v,n,t,s)
-{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-n.queue=[];t=b.createElement(e);t.async=!0;
-t.src=v;s=b.getElementsByTagName(e)[0];
-s.parentNode.insertBefore(t,s)}(window, document,'script',
-'https://connect.facebook.net/en_US/fbevents.js');
-fbq('init', '2085516798873588');
-fbq('track', 'PageView');
-</script>
-<noscript><img height="1" width="1" style="display:none"
-src="https://www.facebook.com/tr?id=2085516798873588&ev=PageView&noscript=1"
-/></noscript>
-<!-- End Meta Pixel -->
+{% include analytics.html %}
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Thanks for your interest in Cursed Awakened</title>
@@ -206,11 +184,22 @@ src="https://www.facebook.com/tr?id=2085516798873588&ev=PageView&noscript=1"
      holds the true numbers. The page's wording is hedged to match; the
      event is not, because a trend is still worth having.
 
-     sign_up rather than the spec's generate_lead, to match the method
-     parameter the other two forms on the site already report under. */
+     generate_lead rather than the sign_up the ZO1 forms report under. This
+     is the one event the Cursed Awakened ads optimize on, so it is named for
+     the spec the ad account works to and kept separate from the ZO1 forms on
+     purpose. content_category 'zo2' is what a Meta custom conversion filters
+     on to count this and nothing else.
+
+     trackOnce, not track: one browser fires this at most once, ever. It is a
+     partial answer to ok covering replays, and the comment on trackOnce in
+     analytics.js says what it does not fix. */
   if (state === 'ok') {
-    if (typeof gtag === 'function') gtag('event', 'sign_up', { method: 'zo2-landing' });
-    if (typeof fbq === 'function') fbq('track', 'Lead');
+    RWG.trackOnce('lead_zo2_prelaunch', {
+      meta: 'Lead',
+      params:   { content_name: 'zo2_prelaunch', content_category: 'zo2' },
+      ga: 'generate_lead',
+      gaParams: { content_name: 'zo2_prelaunch', content_category: 'zo2' }
+    });
   }
 
   /* ---- the follow links ----------------------------------------------
@@ -245,15 +234,15 @@ src="https://www.facebook.com/tr?id=2085516798873588&ev=PageView&noscript=1"
   Array.prototype.forEach.call(follows, function (a) {
     a.href += (a.href.indexOf('?') === -1 ? '?' : '&') + query;
     a.addEventListener('click', function () {
-      /* transport beacon so the event is not dropped by the navigation. */
-      if (typeof gtag === 'function') {
-        gtag('event', 'click_ks_follow', {
-          event_category: 'zo2',
-          event_label: tags.utm_source || 'rwg_site',
-          transport_type: 'beacon'
-        });
-      }
-      if (typeof fbq === 'function') fbq('trackCustom', 'ks_follow', { content_name: 'zo2_prelaunch' });
+      /* One call, so GA4 and Meta carry the same event id for this click.
+         beacon so the request is not cancelled by the navigation. */
+      RWG.track({
+        meta: 'KSFollowClick', metaCustom: true,
+        params: { content_name: 'zo2_prelaunch', content_category: 'zo2' },
+        ga: 'click_ks_follow',
+        gaParams: { event_category: 'zo2', event_label: tags.utm_source || 'rwg_site' },
+        beacon: true
+      });
     });
   });
 })();

@@ -1,14 +1,9 @@
+---
+---
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-J8B76D89RC"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'G-J8B76D89RC');
-</script>
+{% include analytics.html %}
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Order confirmed</title>
@@ -150,10 +145,26 @@
     ref.hidden = false;
   }
 
-  if (session && typeof gtag === 'function') {
-    gtag('event', 'purchase', {
-      transaction_id: session,
-      delivery_method: delivery || 'unknown'
+  /* The purchase, keyed on the Stripe session so a reload or a bookmarked
+     thank-you page cannot count the same order twice.
+
+     No value. This page is handed session_id and delivery and nothing else,
+     so it does not know what the order was worth, and the amount is kept out
+     of the URL deliberately: it would be editable by the buyer and would
+     leak into history and referrers. Sending value needs the checkout
+     service to expose amount and currency for a session id, which is a
+     separate change in that repo. currency is safe to state now and Meta
+     accepts a Purchase without a value. */
+  if (session) {
+    RWG.trackOnce('purchase_' + session, {
+      meta: 'Purchase',
+      params: { currency: 'USD', content_category: 'zo1' },
+      ga: 'purchase',
+      gaParams: {
+        transaction_id: session,
+        currency: 'USD',
+        delivery_method: delivery || 'unknown'
+      }
     });
   }
 })();
