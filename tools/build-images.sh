@@ -127,13 +127,11 @@ TARGETS=(
   # edges, so they must not be served on any other background.
   "ZO2_Lord_A.jpg               480 880"
   "ZO2_Lord_B.jpg               480 880"
-  # Social card only, never placed in the page.
-  "ZO2_Box_Cover.jpg            1200"
-  # The same cover art cut off above the band that prints the player count,
-  # playtime and age, for the second card in the home page games section.
-  # See prepare-zo2-art.py for why the cut is where it is. That slot is the
-  # same 484px one the Zombie Overlord card uses, so the same widths.
-  "ZO2_Card.jpg                 560 760 1000"
+  # The flat cover art: og:image and twitter:image at 1200, and the Cursed
+  # Awakened card in the home page games section at the other three. That
+  # slot is the same 484px one the Zombie Overlord card uses, so the same
+  # widths.
+  "ZO2_Box_Cover.jpg            560 760 1000 1200"
 
   # og:image / twitter:image — flattened to JPEG because several social
   # scrapers composite PNG alpha onto black
