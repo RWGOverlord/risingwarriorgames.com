@@ -146,10 +146,13 @@ h1,h2,h3,h4{color:var(--ink); margin:0}
 
 /* announcement band — the sequel.
 
-   Charcoal rather than the studio's green, for two reasons. Cursed Awakened
-   reads as its own thing instead of as more studio copy, and the page never
-   puts two dark bands side by side: white hero, paper proof, charcoal here,
-   white games, green studio, paper newsletter, green footer.
+   One use: the foot of the game page, below the FAQ. The home page had one
+   too and it was taken out again on purpose. There the sequel is a card in
+   the games section and nothing more, until Erick decides to push it
+   harder, at which point it becomes the hero rather than a band under one.
+
+   Charcoal rather than the studio's green so Cursed Awakened reads as its
+   own thing instead of as more studio copy.
 
    THE COLOUR IS LOAD-BEARING. ZO2_Box_Dark.jpg is the box render composited
    onto exactly this value by prepare-zo2-art.py, which lives outside the
