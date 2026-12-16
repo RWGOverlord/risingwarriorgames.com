@@ -101,9 +101,17 @@ h1,h2,h3,h4{color:var(--ink); margin:0}
 .brand .tag{font:400 8px/1 'IBM Plex Mono',monospace; letter-spacing:.26em;
   text-transform:uppercase; color:var(--gold); white-space:nowrap}
 .nav{display:flex; gap:28px; margin-left:auto; align-items:center}
-.nav a{font:500 11px/1 'IBM Plex Mono',monospace; letter-spacing:.16em; text-transform:uppercase;
+.nav a{white-space:nowrap; font:500 11px/1 'IBM Plex Mono',monospace; letter-spacing:.16em; text-transform:uppercase;
   text-decoration:none; color:var(--muted); padding:5px 0; border-bottom:1px solid transparent; transition:.18s}
 .nav a:hover,.nav a.on{color:var(--ink); border-bottom-color:var(--gold)}
+/* The nav carries six items now, two of them a full game name, and it has
+   to fit between the wordmark and the Order button. Between the desktop
+   layout and the 920px hamburger it runs out of room, so the gutter
+   tightens first and the Chattanooga tag steps out second. Without this the
+   labels break mid-word rather than the nav collapsing. */
+@media (max-width:1120px){ .nav{gap:18px} }
+@media (max-width:1000px){ .brand .tag{display:none} }
+
 /* hamburger — hidden until the nav collapses at 920px */
 .burger{display:none; margin-left:auto; width:44px; height:44px; padding:0; cursor:pointer;
   align-items:center; justify-content:center; background:transparent;
@@ -136,8 +144,39 @@ h1,h2,h3,h4{color:var(--ink); margin:0}
 .proof dt{font:500 10px/1 'IBM Plex Mono',monospace; letter-spacing:.18em; text-transform:uppercase; color:var(--muted)}
 .proof dd{margin:0; font:700 21px/1 'Cinzel',serif; color:var(--green)}
 
-/* our games — single card, no roadmap */
+/* announcement band — the sequel.
+
+   One use: the foot of the game page, below the FAQ. The home page had one
+   too and it was taken out again on purpose. There the sequel is a card in
+   the games section and nothing more, until Erick decides to push it
+   harder, at which point it becomes the hero rather than a band under one.
+
+   Charcoal rather than the studio's green so Cursed Awakened reads as its
+   own thing instead of as more studio copy.
+
+   THE COLOUR IS LOAD-BEARING. ZO2_Box_Dark.jpg is the box render composited
+   onto exactly this value by prepare-zo2-art.py, which lives outside the
+   repo. Change one without the other and the box grows a visible rectangle.
+   .zo2-dark further down this sheet is the same value for the same reason. */
+.announce{background:#333338; color:#CFC9BC; padding-top:76px; padding-bottom:76px}
+.announce-grid{display:grid; grid-template-columns:1.08fr .92fr; gap:56px; align-items:center}
+.announce .eyebrow{color:var(--gold-lift)}
+.announce .eyebrow::before{background:var(--gold-lift)}
+.announce h2{margin:0 0 16px; color:#F3EEE3;
+  font:700 clamp(28px,3.9vw,46px)/1.08 'Cinzel',serif; letter-spacing:.005em}
+.announce h2 em{font-style:normal; color:var(--gold-lift)}
+/* Every line in here carries its own class and nothing selects a bare p.
+   .eyebrow is a p too, and a descendant selector would outrank it. */
+.announce-hook{margin:0 0 14px; font:500 19px/1.45 'Cinzel',serif; color:#F3EEE3}
+.announce-lede{margin:0 0 20px; font-size:17px; color:#CFC9BC; max-width:46ch}
+.announce-when{margin:0 0 26px; font:500 12px/1 'IBM Plex Mono',monospace;
+  letter-spacing:.18em; text-transform:uppercase; color:var(--gold-lift)}
+.announce-fig{margin:0}
+.announce-fig img{width:100%; max-width:400px; margin-left:auto}
+
+/* our games — one shipping, one announced */
 .games{padding-top:88px; padding-bottom:88px}
+.gstack{display:flex; flex-direction:column; gap:28px}
 .gcard{display:grid; grid-template-columns:.9fr 1.1fr; gap:0; border:1px solid var(--line);
   border-radius:var(--r); overflow:hidden; background:var(--white)}
 .gcard-img{position:relative; background:var(--green)}
@@ -155,6 +194,21 @@ h1,h2,h3,h4{color:var(--ink); margin:0}
 .facts div:last-child{border-right:0; margin-right:0}
 .facts dt{font:500 9px/1 'IBM Plex Mono',monospace; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); margin-bottom:8px}
 .facts dd{margin:0; font:600 16px/1 'Archivo',sans-serif; color:var(--ink)}
+
+/* The second card mirrors the first, so the two do not read as a list of
+   identical rows. Source order stays image then body, so a screen reader
+   and a phone both meet the picture first on both cards.
+
+   These have to sit below .gcard, not above it. Both selectors are one
+   class deep, so the later one wins: declared first, the column swap was
+   overridden and the mirrored card came out with its columns the wrong way
+   round, which cramped the body and stacked its buttons. */
+.gcard--flip{grid-template-columns:1.1fr .9fr}
+.gcard--flip .gcard-img{order:2}
+.gcard--flip .gcard-body{order:1}
+/* Announced, not shipping: a hollow dot rather than the filled gold one. */
+.gcard .badge--soon{background:transparent; border:1px solid var(--line); color:var(--muted-ink)}
+.gcard .badge--soon::before{background:transparent; box-shadow:inset 0 0 0 1px var(--gold)}
 
 /* studio band — dark green */
 .studio{background:var(--green); color:#D7E0D8; padding:92px 0}
@@ -434,8 +488,12 @@ h1,h2,h3,h4{color:var(--ink); margin:0}
 /* ---------- responsive ---------- */
 @media (max-width:920px){
   .hero-grid,.zo-grid,.studio-grid{grid-template-columns:1fr; gap:40px}
-  .gcard{grid-template-columns:1fr}
+  .gcard,.gcard--flip{grid-template-columns:1fr}
+  .gcard--flip .gcard-img{order:0}
+  .gcard--flip .gcard-body{order:0}
   .gcard-img img{min-height:260px}
+  .announce-grid{grid-template-columns:1fr; gap:36px}
+  .announce-fig img{margin-left:auto; margin-right:auto; max-width:300px}
   .gcard-body{padding:32px 28px}
   .proof-in{grid-template-columns:1fr 1fr; gap:22px}
   .beats{grid-template-columns:1fr}

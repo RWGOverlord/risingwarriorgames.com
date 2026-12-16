@@ -114,6 +114,10 @@ TARGETS=(
   # at 2x against a 1.5 MB budget for the page. Read that script before
   # changing a width or a background here.
   "ZO2_Box_Hero.jpg             440 880"
+  # The same box on the home page announcement band, composited onto the
+  # charcoal instead of white. Same slot size, so the same two widths. It
+  # must not be served on any other background.
+  "ZO2_Box_Dark.jpg             440 880"
   "ZO2_Title.jpg                320 640"
   "ZO2_Pylon.jpg                200 400"
   "ZO2_Priest.jpg               300 600"
@@ -123,8 +127,11 @@ TARGETS=(
   # edges, so they must not be served on any other background.
   "ZO2_Lord_A.jpg               480 880"
   "ZO2_Lord_B.jpg               480 880"
-  # Social card only, never placed in the page.
-  "ZO2_Box_Cover.jpg            1200"
+  # The flat cover art: og:image and twitter:image at 1200, and the Cursed
+  # Awakened card in the home page games section at the other three. That
+  # slot is the same 484px one the Zombie Overlord card uses, so the same
+  # widths.
+  "ZO2_Box_Cover.jpg            560 760 1000 1200"
 
   # og:image / twitter:image — flattened to JPEG because several social
   # scrapers composite PNG alpha onto black
