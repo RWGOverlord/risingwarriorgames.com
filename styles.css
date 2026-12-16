@@ -177,15 +177,6 @@ h1,h2,h3,h4{color:var(--ink); margin:0}
 /* our games — one shipping, one announced */
 .games{padding-top:88px; padding-bottom:88px}
 .gstack{display:flex; flex-direction:column; gap:28px}
-/* The second card mirrors the first, so the two do not read as a list of
-   identical rows. Source order stays image then body, so a screen reader
-   and a phone both meet the picture first on both cards. */
-.gcard--flip{grid-template-columns:1.1fr .9fr}
-.gcard--flip .gcard-img{order:2}
-.gcard--flip .gcard-body{order:1}
-/* Announced, not shipping: a hollow dot rather than the filled gold one. */
-.gcard .badge--soon{background:transparent; border:1px solid var(--line); color:var(--muted-ink)}
-.gcard .badge--soon::before{background:transparent; box-shadow:inset 0 0 0 1px var(--gold)}
 .gcard{display:grid; grid-template-columns:.9fr 1.1fr; gap:0; border:1px solid var(--line);
   border-radius:var(--r); overflow:hidden; background:var(--white)}
 .gcard-img{position:relative; background:var(--green)}
@@ -203,6 +194,21 @@ h1,h2,h3,h4{color:var(--ink); margin:0}
 .facts div:last-child{border-right:0; margin-right:0}
 .facts dt{font:500 9px/1 'IBM Plex Mono',monospace; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); margin-bottom:8px}
 .facts dd{margin:0; font:600 16px/1 'Archivo',sans-serif; color:var(--ink)}
+
+/* The second card mirrors the first, so the two do not read as a list of
+   identical rows. Source order stays image then body, so a screen reader
+   and a phone both meet the picture first on both cards.
+
+   These have to sit below .gcard, not above it. Both selectors are one
+   class deep, so the later one wins: declared first, the column swap was
+   overridden and the mirrored card came out with its columns the wrong way
+   round, which cramped the body and stacked its buttons. */
+.gcard--flip{grid-template-columns:1.1fr .9fr}
+.gcard--flip .gcard-img{order:2}
+.gcard--flip .gcard-body{order:1}
+/* Announced, not shipping: a hollow dot rather than the filled gold one. */
+.gcard .badge--soon{background:transparent; border:1px solid var(--line); color:var(--muted-ink)}
+.gcard .badge--soon::before{background:transparent; box-shadow:inset 0 0 0 1px var(--gold)}
 
 /* studio band — dark green */
 .studio{background:var(--green); color:#D7E0D8; padding:92px 0}

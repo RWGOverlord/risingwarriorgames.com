@@ -168,20 +168,22 @@
 
     <article class="gcard gcard--flip">
       <div class="gcard-img">
-        <img src="images/opt/ZO2_Box_Cover-1000.jpg"
-             srcset="images/opt/ZO2_Box_Cover-560.jpg 560w, images/opt/ZO2_Box_Cover-760.jpg 760w, images/opt/ZO2_Box_Cover-1000.jpg 1000w"
+        <!-- The cover art cut off above the band that prints the player
+             count, playtime and age. Those are not being confirmed on the
+             site yet. See prepare-zo2-art.py, outside the repo. -->
+        <img src="images/opt/ZO2_Card-1000.jpg"
+             srcset="images/opt/ZO2_Card-560.jpg 560w, images/opt/ZO2_Card-760.jpg 760w, images/opt/ZO2_Card-1000.jpg 1000w"
              sizes="(max-width:560px) calc(100vw - 48px), (max-width:920px) calc(100vw - 64px), 484px"
-             width="1000" height="1000" loading="lazy" decoding="async" alt="Zombie Overlord: Cursed Awakened cover art">
+             width="1000" height="780" loading="lazy" decoding="async" alt="Zombie Overlord: Cursed Awakened cover art">
       </div>
       <div class="gcard-body">
         <span class="badge badge--soon">Announced</span>
         <h3>Cursed Awakened</h3>
         <p class="tag">The standalone Zombie Overlord sequel. You rise as a legend of the occult, build Pylons, and corrupt the living into Minions for your own undead army.</p>
-        <dl class="facts">
-          <div><dt>Players</dt><dd>2&ndash;4</dd></div>
-          <div><dt>Playtime</dt><dd>30&ndash;40 min</dd></div>
-          <div><dt>Age</dt><dd>14+</dd></div>
-        </dl>
+        <!-- No facts row. Player count, playtime and age are not being
+             confirmed on the site yet, and an unfinished game listing three
+             numbers reads as a commitment. The first game's card keeps its
+             row because those numbers are printed on a box that ships. -->
         <div class="acts">
           <a class="btn" href="/zo2/" data-promo="zo2_home_card">See Cursed Awakened</a>
           <a class="btn btn--ghost" href="/zo2/#lp-email" data-promo="zo2_home_card_list">Join the launch list</a>
