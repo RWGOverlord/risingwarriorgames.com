@@ -1,31 +1,9 @@
+---
+---
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-J8B76D89RC"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'G-J8B76D89RC');
-</script>
-<!-- Meta Pixel -->
-<script>
-!function(f,b,e,v,n,t,s)
-{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-n.queue=[];t=b.createElement(e);t.async=!0;
-t.src=v;s=b.getElementsByTagName(e)[0];
-s.parentNode.insertBefore(t,s)}(window, document,'script',
-'https://connect.facebook.net/en_US/fbevents.js');
-fbq('init', '2085516798873588');
-fbq('track', 'PageView');
-</script>
-<noscript><img height="1" width="1" style="display:none"
-src="https://www.facebook.com/tr?id=2085516798873588&ev=PageView&noscript=1"
-/></noscript>
-<!-- End Meta Pixel -->
+{% include analytics.html %}
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Zombie Overlord: Cursed Awakened</title>
@@ -276,6 +254,16 @@ src="https://www.facebook.com/tr?id=2085516798873588&ev=PageView&noscript=1"
 
   var q = new URLSearchParams(location.search);
 
+  /* ---- the page view itself -------------------------------------------
+     PageView already fired from the shared include. This is the one that
+     says which page, so the prelaunch audience can be built from people who
+     reached Cursed Awakened specifically rather than anyone who touched the
+     site. It is not a conversion and nothing optimizes on it. */
+  RWG.track({
+    meta: 'ViewContent',
+    params: { content_name: 'zo2_page', content_category: 'zo2' }
+  });
+
   /* ---- QR codes -------------------------------------------------------
      This URL used to be a bare forward to Kickstarter for printed codes,
      which carried their source as ?s=flyer | con | card. Those codes are
@@ -320,15 +308,15 @@ src="https://www.facebook.com/tr?id=2085516798873588&ev=PageView&noscript=1"
     follow.href += (follow.href.indexOf('?') === -1 ? '?' : '&') + parts.join('&');
 
     follow.addEventListener('click', function () {
-      /* transport beacon so the event is not dropped by the navigation. */
-      if (typeof gtag === 'function') {
-        gtag('event', 'click_ks_follow', {
-          event_category: 'zo2',
-          event_label: tags.utm_source || 'rwg_site',
-          transport_type: 'beacon'
-        });
-      }
-      if (typeof fbq === 'function') fbq('trackCustom', 'ks_follow', { content_name: 'zo2_landing' });
+      /* One call, so GA4 and Meta carry the same event id for this click.
+         beacon so the request is not cancelled by the navigation. */
+      RWG.track({
+        meta: 'KSFollowClick', metaCustom: true,
+        params: { content_name: 'zo2_landing', content_category: 'zo2' },
+        ga: 'click_ks_follow',
+        gaParams: { event_category: 'zo2', event_label: tags.utm_source || 'rwg_site' },
+        beacon: true
+      });
     });
   }
 

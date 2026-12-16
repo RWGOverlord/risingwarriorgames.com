@@ -1,6 +1,14 @@
+---
+# Pinned so Jekyll keeps the original address. Without this the site's
+# pretty-permalink setting renames this page to /latepledge/ and the
+# .html URL, which is the one in links, canonicals and printed codes,
+# stops resolving.
+permalink: /latepledge.html
+---
 <!DOCTYPE html>
 <html lang="en">
 <head>
+{% include analytics.html %}
 <link rel="icon" href="/favicon.ico?v=2" sizes="any">
 <link rel="icon" type="image/png" href="/images/RWG_Favicon.png?v=2">
 <link rel="apple-touch-icon" href="/images/RWG_AppleTouch.png?v=2">
@@ -12,42 +20,7 @@
   <meta name="robots" content="noindex, follow">
   <link rel="canonical" href="https://risingwarriorgames.com/zombieoverlord.html">
 
-  <!-- Meta Pixel Code -->
-  <script>
-  !function(f,b,e,v,n,t,s)
-  {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-  n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-  if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-  n.queue=[];t=b.createElement(e);t.async=!0;
-  t.src=v;s=b.getElementsByTagName(e)[0];
-  s.parentNode.insertBefore(t,s)}(window, document,'script',
-  'https://connect.facebook.net/en_US/fbevents.js');
-  fbq('init', '2085516798873588');
-  fbq('track', 'PageView');
-  fbq('track', 'ViewContent', {
-    content_name: 'Zombie Overlord Late Pledge',
-    content_category: 'Tabletop Game',
-    content_type: 'product'
-  });
-  </script>
-  <noscript><img height="1" width="1" style="display:none"
-  src="https://www.facebook.com/tr?id=2085516798873588&ev=ViewContent&noscript=1"
-  /></noscript>
-  <!-- End Meta Pixel Code -->
 
-  <!-- Google Analytics -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-J8B76D89RC"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-J8B76D89RC');
-    gtag('event', 'view_content', {
-      'event_category': 'engagement',
-      'event_label': 'late_pledge_redirect'
-    });
-  </script>
-  <!-- End Google Analytics -->
 
 </head>
 <body>
@@ -65,5 +38,19 @@
       window.location.replace(dest);
     }, 800);
   </script>
+<script>
+/* Restored when this page moved to the shared analytics include. Same two
+   events as before, now sharing one event id. */
+RWG.track({
+  meta: 'ViewContent',
+  params: {
+    content_name: 'Zombie Overlord Late Pledge',
+    content_category: 'zo1',
+    content_type: 'product'
+  },
+  ga: 'view_content',
+  gaParams: { event_category: 'engagement', event_label: 'late_pledge_redirect' }
+});
+</script>
 </body>
 </html>

@@ -8,14 +8,7 @@
 {%- endcomment -%}
 {%- assign share_title = page.seo_title | default: page.title -%}
 {%- assign share_image = page.image | default: "/images/opt/Box_with_cards-1020.jpg" -%}
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-J8B76D89RC"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'G-J8B76D89RC');
-</script>
+{% include analytics.html %}
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{{ page.title }}</title>

@@ -1,6 +1,9 @@
+---
+---
 <!DOCTYPE html>
 <html lang="en">
 <head>
+{% include analytics.html %}
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Redirecting to Zombie Overlord...</title>
@@ -48,17 +51,6 @@
 <!-- Google tag (gtag.js). Kept so an arriving bookmark is visible in GA4
      rather than silent: if nothing ever trips con_redirect, the page can
      be deleted outright. -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-J8B76D89RC"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'G-J8B76D89RC');
-  gtag('event', 'select_content', {
-    content_type: 'redirect',
-    item_id: 'con_redirect'
-  });
-</script>
 </head>
 <body>
   <p>Zombie Overlord has moved to the
@@ -73,5 +65,14 @@
     setTimeout(function () { location.replace(dest); }, 500);
   })();
   </script>
+<script>
+/* Restored when this page moved to the shared analytics include, which took
+   the old inline gtag block with it. Same event as before: if nothing ever
+   trips con_redirect, the page can be deleted outright. */
+RWG.track({
+  ga: 'select_content',
+  gaParams: { content_type: 'redirect', item_id: 'con_redirect' }
+});
+</script>
 </body>
 </html>

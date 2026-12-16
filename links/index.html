@@ -1,6 +1,9 @@
+---
+---
 <!DOCTYPE html>
 <html lang="en">
 <head>
+{% include analytics.html %}
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
@@ -12,31 +15,6 @@
      the first 1024 bytes where the parser looks for it. -->
 <link rel="preload" as="image" href="/images/opt/Horde_Bundle-760.jpg" fetchpriority="high">
 
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-J8B76D89RC"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'G-J8B76D89RC');
-</script>
-<!-- Meta Pixel -->
-<script>
-!function(f,b,e,v,n,t,s)
-{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-n.queue=[];t=b.createElement(e);t.async=!0;
-t.src=v;s=b.getElementsByTagName(e)[0];
-s.parentNode.insertBefore(t,s)}(window, document,'script',
-'https://connect.facebook.net/en_US/fbevents.js');
-fbq('init', '2085516798873588');
-fbq('track', 'PageView');
-</script>
-<noscript><img height="1" width="1" style="display:none"
-src="https://www.facebook.com/tr?id=2085516798873588&ev=PageView&noscript=1"
-/></noscript>
-<!-- End Meta Pixel -->
 <title>Rising Warrior Games | Links</title>
 <meta name="description" content="Zombie Overlord, the next game, the free Tabletop Simulator mod and the artist behind the art. Every link from the Rising Warrior Games bio.">
 
@@ -335,17 +313,14 @@ src="https://www.facebook.com/tr?id=2085516798873588&ev=PageView&noscript=1"
        would. beacon is what keeps the hit alive across the navigation, so
        nothing here blocks or delays the link. */
     a.addEventListener('click', function () {
-      if (typeof gtag === 'function') {
-        gtag('event', 'select_content', {
-          content_type: 'bio_link',
-          item_id: item,
-          source: source,
-          transport_type: 'beacon'
-        });
-      }
-      if (typeof fbq === 'function') {
-        fbq('track', 'ViewContent', { content_name: item });
-      }
+      /* One call, so both sides carry the same event id for this click. */
+      RWG.track({
+        meta: 'ViewContent',
+        params: { content_name: item },
+        ga: 'select_content',
+        gaParams: { content_type: 'bio_link', item_id: item, source: source },
+        beacon: true
+      });
     });
   });
 })();
