@@ -271,8 +271,13 @@
       ".cc-row-name{color:#F4F7F2;font:600 13px/1.3 'Archivo',system-ui,sans-serif}" +
       '.cc-row-help{font-size:13px;line-height:1.5;color:#A8B6AA;max-width:68ch}' +
       '.cc :focus-visible{outline:2px solid #E0B851;outline-offset:3px}' +
+      /* Side by side rather than stacked on a phone. Three full width rows
+         made the panel tall enough to bury the signup form on /zo2/, which
+         is the whole reason the flyer QR code points there. Equal halves is
+         also the most equal the two answers can be. */
       '@media (max-width:560px){.cc-in{padding:18px 24px 20px}.cc-acts{gap:10px}' +
-        '.cc-btn{flex:1 1 100%;min-width:0}.cc-more{width:100%;padding-left:0;padding-right:0}}';
+        '.cc-btn{flex:1 1 calc(50% - 5px);min-width:0;padding:13px 10px}' +
+        '.cc-more{flex:1 1 100%;width:100%;padding-left:0;padding-right:0}}';
     var tag = d.createElement('style');
     tag.appendChild(d.createTextNode(css));
     d.head.appendChild(tag);
@@ -285,10 +290,32 @@
     return e;
   }
 
+  /* While the banner is up it sits over the foot of the page, so the page
+     gets that much extra room at the bottom and everything on it can still
+     be scrolled into view. Without this the last section of a short page,
+     or a form near the bottom, is simply unreachable until the visitor
+     answers, which is a cookie wall by accident. */
+  var padWas = null;
+
+  function pad() {
+    if (!box) return;
+    if (padWas === null) padWas = d.body.style.paddingBottom || '';
+    d.body.style.paddingBottom = box.offsetHeight + 'px';
+  }
+
+  function unpad() {
+    if (padWas === null) return;
+    d.body.style.paddingBottom = padWas;
+    padWas = null;
+  }
+
+  w.addEventListener('resize', pad);
+
   function close() {
     if (!box) return;
     box.parentNode.removeChild(box);
     box = null;
+    unpad();
   }
 
   function choose(analytics, marketing) {
@@ -380,6 +407,7 @@
        the next two stops. */
     box.setAttribute('tabindex', '-1');
     d.body.appendChild(box);
+    pad();
     box.focus();
   }
 
