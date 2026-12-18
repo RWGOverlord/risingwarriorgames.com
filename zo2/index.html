@@ -240,6 +240,8 @@
     <p>
       <a href="/privacy.html" target="_blank" rel="noopener">Privacy policy</a>
       <span aria-hidden="true">&middot;</span>
+      <a href="/privacy.html#cookies" data-cc-open>Cookie settings</a>
+      <span aria-hidden="true">&middot;</span>
       <a href="mailto:overlord@risingwarriorgames.com">overlord@risingwarriorgames.com</a>
     </p>
   </div>
@@ -289,7 +291,14 @@
     tags.utm_medium = tags.utm_medium || 'print';
     tags.utm_campaign = tags.utm_campaign || 'zo2';
   }
-  try { sessionStorage.setItem('rwg_zo2_utm', JSON.stringify(tags)); } catch (e) {}
+  /* Attribution, not function, so it waits for permission. In the UK and
+     the EEA that means it is not written until the visitor has accepted
+     analytics, and if they never do, the signup on the next page is simply
+     attributed to nothing. Losing a number is the right outcome; writing
+     it anyway is not. */
+  RWGConsent.whenAllowed('analytics', function () {
+    try { sessionStorage.setItem('rwg_zo2_utm', JSON.stringify(tags)); } catch (e) {}
+  });
 
   /* ---- the follow link at the foot of the page ------------------------
      Tagged landing_follow, against the thank-you page's thanks_follow, so

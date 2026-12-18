@@ -1,5 +1,5 @@
 {%- comment -%}
-  Analytics base code. The single place GA4 and the Meta Pixel are defined.
+  Analytics base code. The single place GA4 and the Meta Pixel are started.
 
   Every page includes this at the top of <head>. Nothing else on the site may
   call gtag('config') or fbq('init'): a second copy on one page would double
@@ -10,33 +10,20 @@
   is the only reason those two dashes are at the top of an otherwise plain
   HTML file.
 
-  analytics.js is loaded here, synchronously and on purpose. Page scripts live
-  at the end of <body> and run before a deferred script would, so deferring it
-  would leave RWG undefined at the moment those pages call it.
+  The vendor snippets used to sit inline here. They now live in consent.js,
+  which decides whether this visitor has to be asked first and does not fetch
+  either vendor script until the answer is yes. The ids and the reasoning are
+  in that file.
+
+  THE NOSCRIPT PIXEL IS GONE, deliberately. It was an <img> that fired a Meta
+  PageView with no JavaScript involved, which means no way to ask first and no
+  way to honour a refusal. Keeping it would have made the consent gate a
+  decoration. It covered a sliver of traffic and it is not worth the hole.
+
+  Both files are loaded synchronously and on purpose. Page scripts live at the
+  end of <body> and run before a deferred script would, so deferring these
+  would leave RWG and RWGConsent undefined at the moment those pages call
+  them. consent.js has to be first: analytics.js asks it what it may store.
 {%- endcomment -%}
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-J8B76D89RC"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'G-J8B76D89RC');
-</script>
-<!-- Meta Pixel -->
-<script>
-!function(f,b,e,v,n,t,s)
-{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-n.queue=[];t=b.createElement(e);t.async=!0;
-t.src=v;s=b.getElementsByTagName(e)[0];
-s.parentNode.insertBefore(t,s)}(window, document,'script',
-'https://connect.facebook.net/en_US/fbevents.js');
-fbq('init', '2085516798873588');
-fbq('track', 'PageView');
-</script>
-<noscript><img height="1" width="1" style="display:none"
-src="https://www.facebook.com/tr?id=2085516798873588&ev=PageView&noscript=1"
-/></noscript>
-<!-- End Meta Pixel -->
+<script src="/consent.js"></script>
 <script src="/analytics.js"></script>

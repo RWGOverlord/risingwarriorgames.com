@@ -252,7 +252,8 @@
 
 <footer class="foot">
   Rising Warrior Games &middot; Chattanooga, Tennessee &middot;
-  <a href="/privacy.html">Privacy</a>
+  <a href="/privacy.html">Privacy</a> &middot;
+  <a href="/privacy.html#cookies" data-cc-open>Cookies</a>
 </footer>
 
 <script>
@@ -282,7 +283,13 @@
        somebody else's parameter or a typo, and it must not overwrite a good
        one already held from earlier in the session. */
     if (SOURCES[raw]) {
-      try { sessionStorage.setItem(STORE_KEY, raw); } catch (e) {}
+      /* Remembering which bio this was is attribution, so it waits for
+         consent. Without it the value still works for this page, because
+         it is returned below either way, and only the memory of it across
+         a back button is lost. */
+      RWGConsent.whenAllowed('analytics', function () {
+        try { sessionStorage.setItem(STORE_KEY, raw); } catch (e) {}
+      });
       return raw;
     }
     try { return sessionStorage.getItem(STORE_KEY) || ''; } catch (e) { return ''; }
