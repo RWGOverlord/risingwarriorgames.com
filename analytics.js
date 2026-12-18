@@ -1,9 +1,17 @@
 /* Shared analytics layer for GA4 and the Meta Pixel.
  *
- * The base code (gtag config, fbq init, PageView, the noscript fallback) is
- * NOT here. It lives in _includes/analytics.html, which every page pulls into
- * its <head>. This file is the layer above it: one way to send an event, one
- * place UTMs are kept, and one place event IDs are minted.
+ * The base code (gtag config, fbq init, PageView) is NOT here. It lives in
+ * consent.js, which every page pulls into its <head> ahead of this file and
+ * which does not fetch either vendor script until it is allowed to. This file
+ * is the layer above: one way to send an event, one place UTMs are kept, and
+ * one place event IDs are minted.
+ *
+ * Nothing here writes to the device unless consent.js says analytics storage
+ * is allowed. Outside the UK and the EEA that is always. Inside, it is only
+ * after the visitor has said yes, and until then the same values are held in
+ * memory for the life of the page instead. Events still send: with storage
+ * refused the vendor scripts are never loaded, so the calls queue up against
+ * a stub and go nowhere, which is the intended end of it.
  *
  * Loaded synchronously, on purpose. Page scripts sit at the end of <body> and
  * run while the document is still parsing, which is before a deferred script
@@ -50,11 +58,26 @@
            Math.random().toString(16).slice(2, 10);
   }
 
+  /* ---- what we are allowed to keep -------------------------------------
+     consent.js is loaded first and answers this. If it is somehow missing,
+     the answer is no: a missing consent layer must fail closed, or the one
+     page that forgets the include quietly becomes the page that tracks
+     people who said no. */
+  function mayStore() {
+    return !!(w.RWGConsent && w.RWGConsent.allows('analytics'));
+  }
+
+  /* Stand-ins used while storage is not allowed. Page lifetime only: they go
+     when the tab navigates, which is exactly the point. */
+  var memUtms  = {};
+  var memOnce  = {};
+
   /* ---- the event log ---------------------------------------------------
      A capped ring of what the browser has sent. A future Conversions API
      function reads this to reuse an id for dedup. It is deliberately small
      and carries no email, no name and no order contents. */
   function remember(rec) {
+    if (!mayStore()) return;
     try {
       var list = JSON.parse(w.localStorage.getItem(EVENT_KEY) || '[]');
       if (!(list instanceof Array)) list = [];
@@ -69,6 +92,7 @@
      on the next. Session scoped, so it dies with the tab rather than
      following somebody around for weeks and misattributing a later visit. */
   function readStored() {
+    if (!mayStore()) return memUtms;
     try {
       var v = JSON.parse(w.sessionStorage.getItem(UTM_KEY) || '{}');
       return (v && typeof v === 'object') ? v : {};
@@ -97,7 +121,10 @@
     }
 
     if (!any) return readStored();          /* keep what the tab already had */
-    try { w.sessionStorage.setItem(UTM_KEY, JSON.stringify(found)); } catch (e) {}
+    memUtms = found;
+    if (mayStore()) {
+      try { w.sessionStorage.setItem(UTM_KEY, JSON.stringify(found)); } catch (e) {}
+    }
     return found;
   }
 
@@ -154,6 +181,14 @@
      is the right way round: better a duplicate than a lost conversion. */
   function trackOnce(guard, opts) {
     var key = 'rwg_once_' + guard;
+    if (!mayStore()) {
+      /* No device storage allowed, so the guard only reaches as far as this
+         page. A reload would fire again. That is the correct trade: the
+         alternative is writing a marker somebody has refused. */
+      if (memOnce[key]) return null;
+      memOnce[key] = true;
+      return track(opts);
+    }
     try {
       if (w.localStorage.getItem(key)) return null;
     } catch (e) {}
@@ -250,6 +285,20 @@
     d.addEventListener('DOMContentLoaded', decorateKickstarterLinks);
   } else {
     decorateKickstarterLinks();
+  }
+
+  /* Whatever was held in memory while storage was refused gets written the
+     moment it is allowed, which may be several pages into the visit. Runs
+     straight away outside the consent regions. */
+  if (w.RWGConsent && typeof w.RWGConsent.whenAllowed === 'function') {
+    w.RWGConsent.whenAllowed('analytics', function () {
+      if (Object.keys(memUtms).length) {
+        try { w.sessionStorage.setItem(UTM_KEY, JSON.stringify(memUtms)); } catch (e) {}
+      }
+      Object.keys(memOnce).forEach(function (k) {
+        try { w.localStorage.setItem(k, String(Date.now())); } catch (e) {}
+      });
+    });
   }
 
   w.RWG = {
