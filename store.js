@@ -332,14 +332,44 @@
     return !!one && one[(m.regions[0] || {}).id] === 0;
   }
 
-  /* The sale's free-shipping tier, from the catalog's promo: which edition
-     and how many playmats. Wording only; every amount still comes from
-     shipping_quotes, which already prices the tier at 0. */
+  /* The free-shipping tier, from the catalog's promo: which game, how many
+     playmats, and where it applies. Wording only; every amount still comes
+     from shipping_quotes, which already prices the tier at 0.
+
+     `bundle: null` means any listed game qualifies, which is how the
+     standing offer is expressed. A sale may instead name one edition, so
+     both shapes have to work here or the banner silently renders nothing. */
   function freeTier() {
     var f = cat.promo && cat.promo.free_shipping;
-    var fb = f && bundle(f.bundle);
-    if (!fb || !fb.available || !(f.min_added_mats > 0)) return null;
-    return { bundle: fb, min: f.min_added_mats };
+    if (!f || !(f.min_mats > 0)) return null;
+    var regions = f.regions || [];
+    if (!regions.length) return null;
+    if (f.bundle === null || f.bundle === undefined) {
+      return { bundle: null, min: f.min_mats, regions: regions };
+    }
+    var fb = bundle(f.bundle);
+    if (!fb || !fb.available) return null;
+    return { bundle: fb, min: f.min_mats, regions: regions };
+  }
+
+  /* Region names for copy, taken from the catalog's own labels so this file
+     never spells a region itself. */
+  function regionLabels(ids) {
+    var all = cat.regions || [];
+    return (ids || []).map(function (id) {
+      for (var i = 0; i < all.length; i++) if (all[i].id === id) return all[i].label;
+      return id;
+    }).join(' and ');
+  }
+
+  /* " (United States only)" when the tier stops short of everywhere it is
+     possible to ship, and nothing when it does not. Free shipping that ends
+     at the border has to say so wherever it is claimed: a Canadian reader
+     seeing a bare "ships free" would be right to expect it. */
+  function tierOnly(f) {
+    var all = cat.regions || [];
+    if (!f || !all.length || f.regions.length >= all.length) return '';
+    return ' (' + regionLabels(f.regions) + ' only)';
   }
 
   function mats(n) {
@@ -378,15 +408,27 @@
 
     var f = freeTier();
     if (!f) return '';
-    if (b.id === f.bundle.id) {
-      if (n >= f.min) return 'Shipping is free on this order.';
+
+    /* The tier may not reach where this order is going. Once a region is
+       chosen, say nothing at all rather than promise free shipping that
+       stops at a border it has already crossed. */
+    if (sel.region && f.regions.indexOf(sel.region) < 0) return '';
+    /* Before a region is chosen the claim still has to be true as written,
+       so it carries the limit with it. */
+    var only = sel.region ? '' : tierOnly(f);
+
+    /* A tier naming no bundle is not tied to an edition, so whatever is
+       selected already qualifies and there is nothing to switch to. */
+    if (!f.bundle || b.id === f.bundle.id) {
+      if (n >= f.min) return 'Shipping is free on this order' + only + '.';
       var left = f.min - n;
-      return 'Add ' + (n ? left + ' more ' : left + ' ') + mats(left) + ' and shipping is free.';
+      return 'Add ' + (n ? left + ' more ' : left + ' ') + mats(left)
+        + ' and shipping is free' + only + '.';
     }
     if (n >= f.min) {
       var diff = f.bundle.price_cents - b.price_cents;
       return 'Switch to the ' + f.bundle.name + (diff > 0 ? ' (+' + money(diff) + ')' : '')
-        + ' and shipping is free.';
+        + ' and shipping is free' + only + '.';
     }
     return '';
   }
@@ -476,8 +518,9 @@
     h += '</span>';
     if (save) h += '<span class="opick-save">Save ' + money(save) + '</span>';
     var free = b.isMats ? null : freeTier();
-    if (free && free.bundle.id === b.id) {
-      h += '<span class="opick-free">Free shipping with ' + free.min + ' or more ' + mats(free.min) + '</span>';
+    if (free && (!free.bundle || free.bundle.id === b.id)) {
+      h += '<span class="opick-free">Free shipping with ' + free.min + ' or more ' + mats(free.min)
+         + esc(tierOnly(free)) + '</span>';
     }
     h += '<span class="opick-list">';
     copy.items.forEach(function (i) { h += '<span>' + esc(i) + '</span>'; });
@@ -631,10 +674,17 @@
       var ft = freeTier();
       h += '<div class="ord-promo">';
       h += '<ul class="ord-promo-list">';
-      h += '<li><b>' + esc(cat.promo.label) + '</b> on every order</li>';
-      if (ft) {
+      /* "on every order" belongs to a percentage-off sale, where the label
+         names a discount that needs a scope. A standing offer's label is a
+         whole sentence already and appending to it would garble it. `ends`
+         is what tells the two apart: only a sale carries a deadline. */
+      h += '<li><b>' + esc(cat.promo.label) + '</b>' + (cat.promo.ends ? ' on every order' : '') + '</li>';
+      /* Only when the tier names one edition. A tier open to any game is
+         already what the label above says, and repeating it reads as two
+         different offers. */
+      if (ft && ft.bundle) {
         h += '<li><b>Free shipping</b> on the ' + esc(ft.bundle.name) + ' with '
-           + ft.min + ' or more ' + mats(ft.min) + '</li>';
+           + ft.min + ' or more ' + mats(ft.min) + esc(tierOnly(ft)) + '</li>';
       }
       h += '</ul>';
       if (cat.promo.ends) h += '<p class="ord-promo-ends mono">Through ' + esc(dateShort(cat.promo.ends)) + '</p>';
@@ -751,7 +801,11 @@
       h += '<tr><th scope="row">' + esc(r.label) + '</th>';
       groups.forEach(function (g) {
         var v = g.vals[r.id];
-        h += '<td>' + (typeof v === 'number' ? money(v) : '&mdash;') + '</td>';
+        /* "Free", not "$0". A zero in a column of prices reads as a glitch
+           or an unfinished page, and the pickup row below has always said
+           Free for the same amount. From 2026-12-18 this is most of the US
+           row rather than a passing sale, so it is worth saying properly. */
+        h += '<td>' + (typeof v === 'number' ? (v === 0 ? 'Free' : money(v)) : '&mdash;') + '</td>';
       });
       h += '</tr>';
     });
@@ -762,9 +816,12 @@
     }
     h += '</tbody></table>';
     var ftr = freeTier();
-    if (ftr && cat.promo.ends) {
-      h += '<p class="shipping-foot"><b>' + esc(ftr.bundle.name) + ' with ' + ftr.min + ' or more ' + mats(ftr.min)
-         + ' ships free</b> to every region through ' + esc(dateShort(cat.promo.ends)) + '.</p>';
+    if (ftr) {
+      h += '<p class="shipping-foot"><b>'
+         + (ftr.bundle ? esc(ftr.bundle.name) : 'Any game')
+         + ' with ' + ftr.min + ' or more ' + mats(ftr.min) + ' ships free</b>'
+         + esc(tierOnly(ftr))
+         + (cat.promo.ends ? ' through ' + esc(dateShort(cat.promo.ends)) : '') + '.</p>';
     }
     if ((cat.bundles || []).some(function (b) { return b.id === 'overlord'; })) {
       h += '<p class="shipping-foot">The Overlord Bundle already contains the Board Mat, so it starts one column along.</p>';
@@ -790,7 +847,10 @@
           h += '<p class="shipping-foot"><b>Add-ons with no game</b> post free in a mailer'
              + (hasExtra ? ', the Mini Expansion included' : '') + '. ' + where + ' only.</p>';
         } else {
-          h += '<p class="shipping-foot"><b>Add-ons with no game</b> post in a mailer: a flat '
+          /* "from", not "a flat": the rate climbs with the mats from
+             2026-12-18. The number is still read from the catalog, and key
+             "1" is the cheapest rung, so this says the true lowest price. */
+          h += '<p class="shipping-foot"><b>Add-ons with no game</b> post in a mailer: from '
              + esc(money(rate)) + ' for playmats, free with ' + mo.free_from_mats + ' or more'
              + (hasExtra ? ', and free for the Mini Expansion on its own' : '') + '. '
              + where + ' only.</p>';
